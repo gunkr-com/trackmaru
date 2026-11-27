@@ -1,0 +1,69 @@
+# Local Trackmaru deployment. See docs/OPERATIONS.md for configuration and data maintenance.
+name: ${TM_COMPOSE_PROJECT:-trackmaru}
+
+x-db-passwords: &db-passwords
+  TM_APP_DB_PASSWORD: ${TM_APP_DB_PASSWORD:?set TM_APP_DB_PASSWORD in .env}
+  TM_MIGRATOR_DB_PASSWORD: ${TM_MIGRATOR_DB_PASSWORD:?set TM_MIGRATOR_DB_PASSWORD in .env}
+
+services:
+  db:
+    image: postgres@sha256:b9f6b8ff03b62f3cfd9d9ba3fe56226a9991c79d3fb46fd46536263bf02be553 # 18.7 trixie, tzdata 2026f
+    environment:
+      POSTGRES_DB: trackmaru
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${TM_PG_SUPERUSER_PASSWORD:?set TM_PG_SUPERUSER_PASSWORD in .env}
+    volumes:
+      - trackmaru_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d trackmaru"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+  db-init:
+    image: ${TM_IMAGE:-trackmaru:local}
+    entrypoint: ["/app/deploy/db-init.sh"]
+    environment:
+      <<: *db-passwords
+      PGHOST: db
+      TM_PG_SUPERUSER_PASSWORD: ${TM_PG_SUPERUSER_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: ${TM_IMAGE:-trackmaru:local}
+    environment:
+      TM_PUBLIC_ORIGIN: ${TM_PUBLIC_ORIGIN:?set TM_PUBLIC_ORIGIN in .env}
+      TM_COOKIE_SECURE: ${TM_COOKIE_SECURE:-true}
+      TM_TRUST_PROXY: ${TM_TRUST_PROXY:-}
+      TM_DATABASE_URL: postgres://trackmaru_app:${TM_APP_DB_PASSWORD}@db:5432/trackmaru
+      TM_MIGRATOR_DATABASE_URL: postgres://trackmaru_migrator:${TM_MIGRATOR_DB_PASSWORD}@db:5432/trackmaru
+    secrets:
+      - tm_ledger_secret
+    volumes:
+      - trackmaru_ledger:/var/lib/trackmaru/ledger
+      - trackmaru_backup:/var/lib/trackmaru/backup
+    ports:
+      - "127.0.0.1:${TM_HTTP_PORT:-8787}:8787" # loopback only; put a reverse proxy in front (deploy/proxy/)
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+secrets:
+  tm_ledger_secret:
+    file: ${TM_LEDGER_SECRET_HOST_FILE:-./secrets/tm_ledger_secret}
+
+volumes:
+  trackmaru_pg: {}
+  trackmaru_ledger: {}
+  trackmaru_backup: {}

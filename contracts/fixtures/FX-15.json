@@ -1,0 +1,25 @@
+{
+  "id": "FX-15",
+  "title": "Deletion ledger faults",
+  "kind": "ops",
+  "stage": "M3",
+  "plan_ref": "claude-plan-v2.md §7 FX-15",
+  "scenario": [
+    "(a) kill after ledger fsync, before DB commit",
+    "(b) ledger volume read-only",
+    "(c) trailing partial line without newline",
+    "(d) one byte changed in line seq 1",
+    "(e) ledger file removed while DB watermark is 2",
+    "(f) ledger replaced by an older copy (max seq 1) while watermark is 2",
+    "(g) LEDGER_SECRET changed"
+  ],
+  "expected": {
+    "a": "client gets no success; restart replays; /readyz ready",
+    "b": "delete request 5xx; DB unchanged",
+    "c": "fragment moved to a quarantine file, warning logged, normal start",
+    "d": "chain mismatch → all APIs 503, /readyz not_ready (ledger fail_closed)",
+    "e": "fail-closed 503",
+    "f": "fail-closed 503",
+    "g": "secret fingerprint on ledger line 1 mismatches → fail-closed 503"
+  }
+}

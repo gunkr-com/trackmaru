@@ -1,0 +1,27 @@
+{
+  "k": "pk_AbCdEfGhIjKlMnOpQrStUvWx",
+  "v": 1,
+  "sdk": "0.1.0",
+  "sent_at": 1795716000500,
+  "events": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "type": "pageview",
+      "ts": 1795716000000,
+      "anon": "00000000-0000-4000-8000-000000000002",
+      "idp": "persistent",
+      "sess": "00000000-0000-4000-8000-000000000003",
+      "page": "00000000-0000-4000-8000-000000000004",
+      "seq": 1,
+      "path": "/",
+      "props": {
+        "q": {
+          "utm_source": "newsletter"
+        },
+        "ref": "search.example",
+        "nav": "initial",
+        "vw": "md"
+      }
+    }
+  ]
+}

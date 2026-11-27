@@ -1,0 +1,9 @@
+{
+  "$comment": "Unit tests and build helpers (Node types allowed).",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "scripts", "test"],
+  "exclude": []
+}

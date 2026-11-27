@@ -1,0 +1,6 @@
+{
+  "origins": [
+    "http://syn-a.localhost:5101",
+    "https://www.example.com"
+  ]
+}

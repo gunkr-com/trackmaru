@@ -1,0 +1,9 @@
+{
+  "$comment": "M2-10 perf harness (architect t1v1, e2e/perf/** only). Not part of the e2e build or the default Playwright run.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node"]
+  },
+  "include": ["."]
+}

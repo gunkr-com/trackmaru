@@ -1,0 +1,7 @@
+html, body { margin: 0; font-family: sans-serif; }
+nav, #cmp { height: 30px; padding: 0 8px; }
+.hero { height: 400px; }
+.late { height: 300px; background: #eef; }
+.services, .contact { min-height: 700px; }
+.filler { height: 2400px; }
+.modal { position: fixed; top: 120px; left: 120px; padding: 16px; background: #fff; border: 1px solid #888; }

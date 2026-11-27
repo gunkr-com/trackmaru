@@ -1,0 +1,11 @@
+{
+  "format": "trackmaru-events",
+  "format_version": 1,
+  "contract": 2,
+  "metrics_version": 2,
+  "site_id": "00000000-0000-4000-8000-000000000100",
+  "tz": "America/Los_Angeles",
+  "exported_at": "2026-11-23T00:00:00Z",
+  "from": "2026-11-20",
+  "to": "2026-11-20"
+}

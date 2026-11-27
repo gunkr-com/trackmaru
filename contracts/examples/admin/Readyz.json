@@ -1,0 +1,8 @@
+{
+  "status": "not_ready",
+  "checks": {
+    "db": "ok",
+    "migrations": "ok",
+    "ledger": "fail_closed"
+  }
+}

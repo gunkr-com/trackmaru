@@ -1,0 +1,47 @@
+{
+  "id": "FX-04",
+  "title": "SPA and bfcache pageviews",
+  "kind": "browser",
+  "stage": "M1",
+  "plan_ref": "claude-plan-v2.md §7 FX-04; codex-integration.md V-04a",
+  "scenario": [
+    "initial '/' → pushState '/a' → pushState '/b' → replaceState '/b?utm_source=x' → hash '#top' (hash routing off) → popstate '/a' → navigate to another document and back (bfcache restore '/a')."
+  ],
+  "expected": {
+    "pageviews": [
+      {
+        "path": "/",
+        "nav": "initial"
+      },
+      {
+        "path": "/a",
+        "nav": "spa"
+      },
+      {
+        "path": "/b",
+        "nav": "spa"
+      },
+      {
+        "path": "/a",
+        "nav": "spa"
+      },
+      {
+        "path": "/a",
+        "nav": "bfcache"
+      }
+    ],
+    "no pageview for": [
+      "replaceState same path",
+      "hash change",
+      "query-only change"
+    ],
+    "final engagement per route change": 1,
+    "hash routing on (SYN-C)": {
+      "'#/x' change": "a pageview with path /x",
+      "'#/x?token=t&utm_source=y'": "path /x; q only from location.search (fragment query never collected)",
+      "'#top'": "no pageview; path stays location.pathname",
+      "rules": "constants privacy.sanitize.hash_routing; cases/sanitize.json U09-U14"
+    }
+  },
+  "stage_notes": "Engines where bfcache cannot be reproduced report the bfcache step as NOT RUN, never PASS."
+}

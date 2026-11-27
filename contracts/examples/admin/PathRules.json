@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "kind": "normalize",
+      "pattern": "/order/:id"
+    },
+    {
+      "kind": "group",
+      "name": "projects",
+      "pattern": "/projects/*"
+    }
+  ]
+}

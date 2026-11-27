@@ -1,0 +1,187 @@
+{
+  "id": "FX-08",
+  "title": "Bot and internal traffic (server rules only; no SDK automation signal)",
+  "kind": "api",
+  "stage": "M2",
+  "plan_ref": "claude-plan-v2.md §7 FX-08",
+  "now": "2026-11-25T00:00:00Z",
+  "sites": [
+    {
+      "alias": "S1",
+      "tz": "America/Los_Angeles",
+      "origins": [
+        "https://site-one.example"
+      ],
+      "internal_ranges": [
+        "198.51.100.0/24"
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "Mozilla/5.0 (compatible; Googlebot/2.1)",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000501",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000018",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000038",
+          "page": "00000000-0000-4000-8000-000000000801",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000502",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000081",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000082",
+          "page": "00000000-0000-4000-8000-000000000802",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example",
+        "peer": "198.51.100.20"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000503",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000083",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000084",
+          "page": "00000000-0000-4000-8000-000000000803",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000504",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000085",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000086",
+          "page": "00000000-0000-4000-8000-000000000804",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000505",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000087",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000088",
+          "page": "00000000-0000-4000-8000-000000000805",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "scenario": [
+    "Browser part (M2-03): trackmaru('ignore', true) in the operator's browser → 0 requests.",
+    "E2E runners use a fixed non-headless UA test constant and first assert default-query pageviews > 0; if 0, print data_quality bot/internal counts and fail."
+  ],
+  "stage_notes": "Empty User-Agent is classified as bot (bot_reason ua_missing) by the server's own rule because isbot('') is false (V-06).",
+  "expected": {
+    "overview default": {
+      "event_basis": {
+        "pageviews": 1
+      }
+    },
+    "data_quality": {
+      "bot_events": 3,
+      "internal_events": 1
+    },
+    "bot_reason": {
+      "00000000-0000-4000-8000-000000000501": "ua",
+      "00000000-0000-4000-8000-000000000502": "ua",
+      "00000000-0000-4000-8000-000000000504": "ua_missing"
+    },
+    "is_internal": {
+      "00000000-0000-4000-8000-000000000503": true
+    }
+  }
+}

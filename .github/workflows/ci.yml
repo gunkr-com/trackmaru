@@ -1,0 +1,55 @@
+name: CI
+
+'on':
+  pull_request:
+  push:
+    branches: [main, 'release-candidate/**']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.x'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: |
+          npm install --global --no-audit --no-fund pnpm@10.30.0
+          pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Record SDK bundle SHA-256
+        run: sha256sum packages/sdk/dist/tm.js
+
+      - name: Start development PostgreSQL
+        run: pnpm db:up
+
+      - name: Run workspace tests
+        run: pnpm test
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @trackmaru/e2e exec playwright install --with-deps chromium webkit
+
+      - name: Run SDK browser tests
+        env:
+          TM_REAL_API: '1'
+        run: pnpm test:e2e --workers=2
+
+      - name: Run dashboard browser tests
+        run: pnpm --filter @trackmaru/dashboard test:browser --workers=2

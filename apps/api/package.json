@@ -1,0 +1,34 @@
+{
+  "name": "@trackmaru/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ingest, query and admin API on Hono/Node (owner: backend). Runs TypeScript with Node type stripping; build = typecheck.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:ops": "vitest run --project ops",
+    "migrate": "node src/cli.ts migrate",
+    "setup-token": "node src/cli.ts setup-token",
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.8",
+    "@node-rs/argon2": "2.2.2",
+    "@trackmaru/contracts": "workspace:*",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "bowser": "2.15.0",
+    "hono": "4.13.18",
+    "isbot": "5.2.3",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Synthetic A",
+  "timezone": "America/Los_Angeles",
+  "origins": [
+    "http://syn-a.localhost:5101"
+  ]
+}

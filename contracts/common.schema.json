@@ -1,0 +1,847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:trackmaru:contracts:v1:common.schema.json",
+  "title": "Common",
+  "description": "Shared primitives. All IDs are interpreted only inside one site_id scope.",
+  "$defs": {
+    "Uuid": {
+      "title": "Uuid",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Lowercase UUID (server-generated ids)."
+    },
+    "UuidV4": {
+      "title": "UuidV4",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Lowercase random UUID v4 (SDK-generated ids: event, anon, session, page)."
+    },
+    "Slug": {
+      "title": "Slug",
+      "description": "Operator-chosen machine token (section id, click/form label, custom name or slug value). No spaces, no '@', no run of 9+ digits (phone/ID-like values).",
+      "type": "string",
+      "pattern": "^[a-z0-9_.:-]{1,64}$",
+      "not": {
+        "pattern": "[0-9]{9,}"
+      }
+    },
+    "SitePath": {
+      "title": "SitePath",
+      "description": "Sanitized path only: starts with '/', no query, no fragment, no whitespace. The SDK masks segments before sending (constants privacy.sanitize); the server re-masks as a second line of defence (ingest-api.md §정제).",
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^/[^?#\\s]*$"
+    },
+    "Host": {
+      "title": "Host",
+      "description": "Lowercase hostname only (no scheme, port, path). Punycode for IDN.",
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$"
+    },
+    "EpochMs": {
+      "title": "EpochMs",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4102444800000,
+      "description": "Unix epoch milliseconds."
+    },
+    "DurationMs": {
+      "title": "DurationMs",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "LocalDate": {
+      "title": "LocalDate",
+      "type": "string",
+      "format": "date",
+      "description": "YYYY-MM-DD in the site timezone, computed by the database only."
+    },
+    "DateTime": {
+      "title": "DateTime",
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with offset (UTC 'Z' from the server)."
+    },
+    "TimeZone": {
+      "title": "TimeZone",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(UTC|[A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2})$",
+      "description": "IANA zone name. Server additionally checks it exists in pg_timezone_names."
+    },
+    "Origin": {
+      "title": "Origin",
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^https?://([a-z0-9.-]+|\\[[0-9a-f:]+\\])(:([0-9]{1,4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?$",
+      "description": "Serialized origin: scheme://host[:port], lowercase, no path. IPv6 literal in brackets. Port ≤ 65535."
+    },
+    "Cidr": {
+      "title": "Cidr",
+      "type": "string",
+      "maxLength": 49,
+      "pattern": "^(((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(3[0-2]|[12]?[0-9])|[0-9a-f:]{2,39}/(12[0-8]|1[01][0-9]|[1-9]?[0-9]))$",
+      "description": "IPv4 or IPv6 CIDR in lowercase canonical text. Server additionally parses it with net.BlockList."
+    },
+    "DenType": {
+      "title": "DenType",
+      "type": "string",
+      "enum": [
+        "session",
+        "visitor",
+        "pageview",
+        "page_instance",
+        "section_seen",
+        "section_inventory",
+        "section_exposed",
+        "event",
+        "seq_slot"
+      ]
+    },
+    "Ratio": {
+      "title": "Ratio",
+      "description": "A rate with its numerator and denominator always visible. num ⊆ den by metric definition (metrics.md). den = 0 → rate null (display '—', never 0%).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "$ref": "#/$defs/DenType"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "NullableRatio": {
+      "title": "NullableRatio",
+      "description": "Ratio or null when the field is not available at this stage (listed in meta.unavailable).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ratio"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "NullableMs": {
+      "title": "NullableMs",
+      "description": "Milliseconds, or null = no value (not 0).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ApiError": {
+      "title": "ApiError",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string",
+          "enum": [
+            "malformed_batch",
+            "key_or_origin",
+            "too_large",
+            "rate_limited",
+            "quota_exceeded",
+            "unavailable",
+            "bad_request",
+            "validation_failed",
+            "unauthenticated",
+            "csrf",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "setup_closed",
+            "invalid_credentials",
+            "forbidden_prop_key",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "RatioSession": {
+      "title": "RatioSession",
+      "description": "Ratio whose denominator is counted in session units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "session"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioVisitor": {
+      "title": "RatioVisitor",
+      "description": "Ratio whose denominator is counted in visitor units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "visitor"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioPageInstance": {
+      "title": "RatioPageInstance",
+      "description": "Ratio whose denominator is counted in page_instance units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "page_instance"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioSectionInventory": {
+      "title": "RatioSectionInventory",
+      "description": "Ratio whose denominator is counted in section_inventory units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "section_inventory"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioSectionSeen": {
+      "title": "RatioSectionSeen",
+      "description": "Ratio whose denominator is counted in section_seen units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "section_seen"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioSectionExposed": {
+      "title": "RatioSectionExposed",
+      "description": "Ratio whose denominator is counted in section_exposed units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "section_exposed"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioEvent": {
+      "title": "RatioEvent",
+      "description": "Ratio whose denominator is counted in event units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "event"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "RatioSeqSlot": {
+      "title": "RatioSeqSlot",
+      "description": "Ratio whose denominator is counted in seq_slot units.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den",
+        "den_type",
+        "low_sample",
+        "rate"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den_type": {
+          "const": "seq_slot"
+        },
+        "low_sample": {
+          "type": "boolean",
+          "description": "den < LOW_SAMPLE_DEN (30)."
+        },
+        "rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "den": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rate": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "NullableRatioSession": {
+      "title": "NullableRatioSession",
+      "description": "Typed ratio, or null when unavailable at this stage (listed in meta.unavailable).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RatioSession"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "NullableRatioVisitor": {
+      "title": "NullableRatioVisitor",
+      "description": "Typed ratio, or null when unavailable at this stage (listed in meta.unavailable).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RatioVisitor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "NullableRatioPageInstance": {
+      "title": "NullableRatioPageInstance",
+      "description": "Typed ratio, or null when unavailable at this stage (listed in meta.unavailable).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RatioPageInstance"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "NullableRatioSeqSlot": {
+      "title": "NullableRatioSeqSlot",
+      "description": "Typed ratio, or null when unavailable at this stage (listed in meta.unavailable).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RatioSeqSlot"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "SdkConfig": {
+      "title": "SdkConfig",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "storageId"
+      ],
+      "description": "Effective SDK configuration (sdk-api.md §2). Snippet attributes map 1:1 (data-key → key, data-storage-id → storageId, data-api → api, data-query-allow → queryAllow, data-hash-routing → hashRouting, data-sections → sections, data-heartbeat → heartbeat, data-auto-detect → autoDetect, data-respect-signals → respectSignals, data-debug → debug); the npm ESM init takes this object. Missing or invalid key/storageId (snippet or ESM init): tracking disabled as a no-op (no network, no storage, no exception propagated to the host page; console error only with debug). Forbidden or malformed queryAllow entries are ignored by the SDK (never collected); this schema describes the config after that filtering. Never sent to the server.",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^pk_[0-9A-Za-z]{24}$",
+          "description": "Active public key (SiteDetail.keys[active]). Sent as k."
+        },
+        "storageId": {
+          "$ref": "#/$defs/Uuid",
+          "description": "SiteDetail.site_id. Local storage namespace tm_<storageId>_* only; never sent. Stable across key rotation."
+        },
+        "api": {
+          "$ref": "#/$defs/Origin",
+          "description": "Collector origin (default: the SDK script origin)."
+        },
+        "queryAllow": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "allOf": [
+              {
+                "not": {
+                  "enum": [
+                    "email",
+                    "e_mail",
+                    "mail",
+                    "phone",
+                    "tel",
+                    "mobile",
+                    "name",
+                    "first_name",
+                    "last_name",
+                    "full_name",
+                    "username",
+                    "user",
+                    "user_id",
+                    "userid",
+                    "password",
+                    "pass",
+                    "pwd",
+                    "token",
+                    "access_token",
+                    "secret",
+                    "ssn",
+                    "sin",
+                    "address",
+                    "ip",
+                    "dob",
+                    "birthday",
+                    "card",
+                    "iban"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "pattern": "(^|_)(email|mail|phone|tel|mobile|name|user|username|password|pass|pwd|token|secret|ssn|sin|address|addr|ip|dob|birth|birthday|card|iban|session|sessionid|sid|auth|key|apikey|code|sig|signature|otp|jwt|reset|nonce|state|ticket)(_|$)"
+                }
+              }
+            ]
+          },
+          "description": "Extra query keys besides utm_* (same forbidden rules as SiteSettings.query_allow)."
+        },
+        "hashRouting": {
+          "type": "boolean",
+          "default": false
+        },
+        "sections": {
+          "type": "boolean",
+          "default": true
+        },
+        "heartbeat": {
+          "type": "boolean",
+          "default": true
+        },
+        "autoDetect": {
+          "type": "boolean",
+          "default": true
+        },
+        "respectSignals": {
+          "type": "boolean",
+          "default": true
+        },
+        "debug": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

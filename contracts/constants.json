@@ -1,0 +1,314 @@
+{
+  "$comment": "Single source for shared limits and metric constants. Generated into generated/constants.ts. Changing a metric constant requires metrics_version +1 and a CHANGELOG entry (metrics.md).",
+  "contract_version": 2,
+  "metrics_version": 2,
+  "ingest": {
+    "path": "/api/v1/collect",
+    "max_events_per_batch": 50,
+    "max_body_bytes": 32768,
+    "accepted_content_types": [
+      "text/plain;charset=UTF-8",
+      "application/json"
+    ],
+    "content_type_note": "Server accepts both (CON-m02, Codex decision). The SDK sends text/plain;charset=UTF-8 only (CORS simple request, no preflight). application/json is for non-SDK and test callers; its OPTIONS preflight gets the same Origin allowlist check and no credentials. Any other type → 400 malformed_batch.",
+    "accepted_contract_versions": [
+      1,
+      2
+    ],
+    "accepted_contract_versions_note": "IngestBatch.v. 2 is the current contract major; 1 is the previous major, accepted for one release with the same event shapes (README change rule 2). The server stores the received value on each event as contract_version and never replaces it with its own major.",
+    "status": "V-02/V-03 measured (2026-11-13, _workspace/spikes/V-02, V-03); values below approved by Codex (D-05). Real-SDK re-verification is still required in M1-03 (FX-04/05) and M1-07.",
+    "public_key_pattern": "^pk_[0-9A-Za-z]{24}$",
+    "clock_skew_past_ms": 86400000,
+    "clock_skew_future_ms": 60000,
+    "origin_missing_policy": "reject",
+    "origin_policy_note": "Missing Origin, 'null' Origin, or an Origin not in the site list → 403 key_or_origin (Codex approved, D-05). Valid because the SDK sends with fetch mode 'cors' (V-03: real Origin in all measured engines even under no-referrer page policies)."
+  },
+  "event": {
+    "types": [
+      "pageview",
+      "engagement",
+      "click",
+      "form",
+      "custom"
+    ],
+    "interactive_types": [
+      "pageview",
+      "click",
+      "form",
+      "custom"
+    ],
+    "max_seq": 10000,
+    "max_path_length": 512,
+    "max_ms": 86400000,
+    "max_sections": 50,
+    "query_allow_default": [
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_content",
+      "utm_term"
+    ],
+    "query_max_keys": 8,
+    "query_key_max": 32,
+    "query_value_max": 100,
+    "slug_pattern": "^[a-z0-9_.:-]{1,64}$",
+    "slug_forbidden_digit_run": 9,
+    "custom_attr_key_pattern": "^[a-z0-9_]{1,32}$",
+    "custom_max_attrs": 10,
+    "download_extensions": [
+      "pdf",
+      "zip",
+      "doc",
+      "docx",
+      "xls",
+      "xlsx",
+      "ppt",
+      "pptx",
+      "csv",
+      "txt",
+      "rtf",
+      "odt",
+      "ods",
+      "odp",
+      "epub",
+      "mp3",
+      "mp4",
+      "mov",
+      "dmg",
+      "exe",
+      "pkg",
+      "apk",
+      "gz",
+      "tgz",
+      "7z",
+      "rar"
+    ]
+  },
+  "metrics": {
+    "SESSION_IDLE_MS": 1800000,
+    "SESSION_SPLIT_MS": 2100000,
+    "MAX_SESSION_MS": 86400000,
+    "IDLE_MS": 30000,
+    "EXPOSE_RATIO": 0.5,
+    "EXPOSE_MIN_RUN_MS": 1000,
+    "ENGAGED_ACTIVE_MS": 10000,
+    "LOW_SAMPLE_DEN": 30,
+    "HEARTBEAT_MS": 60000,
+    "POINTERMOVE_THROTTLE_MS": 1000,
+    "MUTATION_DEBOUNCE_MS": 500,
+    "SCROLL_SAMPLE_MS": 100
+  },
+  "scroll_sampling": {
+    "reported": 2,
+    "by_sdk_version": {
+      "0.1.0": 1,
+      "0.2.0": 2
+    }
+  },
+  "sdk": {
+    "storage_prefix": "tm_",
+    "major_path": "/s/v1/tm.js",
+    "storage_namespace": "site_storage_id",
+    "storage_namespace_note": "Storage keys are tm_<storage id>_<name>. The storage id is the site UUID (SiteDetail.site_id), passed to the SDK as the required data-storage-id snippet attribute or the ESM storageId option. It is used only as the local storage namespace: it is never sent (the server resolves the site from k only). It does not change on key rotation, so rotating a key keeps visitor continuity and leaves no identifiers under an old namespace. Missing or invalid key or storage id (snippet or ESM init): tracking disabled as a no-op (no network, no storage, no exception propagated to the host page; console error only with debug).",
+    "signals": {
+      "gpc": "navigator.globalPrivacyControl === true",
+      "dnt": "navigator.doNotTrack === '1' || window.doNotTrack === '1'",
+      "note": "Evaluated by the stub on consent('granted') before inserting the SDK script, only when data-respect-signals is true (default). Any other value means the signal is off."
+    },
+    "transport": {
+      "method": "fetch",
+      "keepalive": true,
+      "mode": "cors",
+      "credentials": "omit",
+      "referrerPolicy": "no-referrer",
+      "content_type": "text/plain;charset=UTF-8",
+      "send_beacon": false,
+      "note": "sendBeacon is not used: it cannot disable the Referer header (full page URL incl. query, V-03) and its no-cors Origin can be 'null' in Firefox/WebKit."
+    },
+    "exit_flush_max_bytes": 61440,
+    "exit_flush_note": "Chromium/WebKit share a 64 KiB in-flight keepalive quota released late (V-02). On page exit: flush the queue once on the first of pagehide / visibilitychange(hidden); a later handler sends only events created after that flush; total bytes in flight during one exit ≤ 61440. A failed keepalive keeps events in memory and retries once with the same ids."
+  },
+  "privacy": {
+    "forbidden_custom_prop_keys": [
+      "email",
+      "e_mail",
+      "mail",
+      "phone",
+      "tel",
+      "mobile",
+      "name",
+      "first_name",
+      "last_name",
+      "full_name",
+      "username",
+      "user",
+      "user_id",
+      "userid",
+      "password",
+      "pass",
+      "pwd",
+      "token",
+      "access_token",
+      "secret",
+      "ssn",
+      "sin",
+      "address",
+      "ip",
+      "dob",
+      "birthday",
+      "card",
+      "iban"
+    ],
+    "path_mask_tokens": [
+      "[email]",
+      "[num]",
+      "[id]",
+      "[token]",
+      "[phone]"
+    ],
+    "forbidden_key_segment_pattern": "(^|_)(email|mail|phone|tel|mobile|name|user|username|password|pass|pwd|token|secret|ssn|sin|address|addr|ip|dob|birth|birthday|card|iban)(_|$)",
+    "forbidden_query_key_segment_pattern": "(^|_)(email|mail|phone|tel|mobile|name|user|username|password|pass|pwd|token|secret|ssn|sin|address|addr|ip|dob|birth|birthday|card|iban|session|sessionid|sid|auth|key|apikey|code|sig|signature|otp|jwt|reset|nonce|state|ticket)(_|$)",
+    "value_drop_rules": {
+      "$comment": "Shared SDK+server rule for allowed query values (utm_* and query_allow): drop the whole parameter when its decoded value matches any rule. Matching and decoding are defined in privacy.sanitize. Counted in data_quality.masked_path_events (server). Residual limit: names or other free text cannot be detected.",
+      "email": "[^\\s@]+@[^\\s@]+\\.[^\\s@]+",
+      "long_digits": "[0-9]{9,}",
+      "phone": "\\+?[0-9][0-9 ().-]{7,}[0-9]",
+      "long_token": "[A-Za-z0-9_-]{32,}",
+      "jwt": "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\."
+    },
+    "sanitize": {
+      "$comment": "Shared SDK + server URL sanitization (P-03, P-07). Stages: raw (text as in the browser URL, percent-encoded) → decoded (decoded exactly once, for matching only) → normalized (what the SDK sends and the server stores). Executable cases: cases/sanitize.json (both SDK and API tests must pass them).",
+      "regex": "Every pattern in privacy.* is compiled as new RegExp(source) with no flags and applied with .test(): a partial match anywhere in the decoded text counts unless the pattern itself has anchors.",
+      "query_decode": "SDK only. Take location.search without '?', split on '&', split each pair at the first '='. Key and value: replace '+' with space, then decodeURIComponent exactly once. Do not use URLSearchParams (it turns malformed escapes into U+FFFD instead of failing).",
+      "query_rules": "In URL order. Key decode failure → ignore the pair. The first occurrence of a key decides; later duplicates are ignored even when the first one was dropped. Keep only utm_* + effective query allow keys. Drop the parameter when the decoded value fails to decode, still matches nested_encoding_pattern, is longer than event.query_value_max, or matches any value_drop_rules entry. Keep at most event.query_max_keys parameters.",
+      "query_key_pattern": "^[a-z0-9_]{1,32}$",
+      "query_allow_max": 20,
+      "query_allow_filter": "SDK: each data-query-allow entry (comma separated, trimmed) is ignored unless it matches query_key_pattern, is not in forbidden_custom_prop_keys and does not match forbidden_query_key_segment_pattern (same rule as SiteSettings.query_allow). debug mode logs ignored entries.",
+      "nested_encoding_pattern": "%[0-9A-Fa-f]{2}",
+      "nested_encoding_rule": "A decoded query value or decoded path segment that still contains %HH is nested encoding: drop the query parameter, or mask the path segment with path_decode_failure_token. Prevents double-encoded PII from passing the rules.",
+      "path_decode": "Split the raw path on '/'. Decode each non-empty segment exactly once with decodeURIComponent ('+' stays '+'). Decode failure or nested encoding → the segment becomes path_decode_failure_token.",
+      "path_decode_failure_token": "[token]",
+      "path_segment_rules": [
+        {
+          "token": "[id]",
+          "pattern": "[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}"
+        },
+        {
+          "token": "[token]",
+          "pattern": "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\."
+        },
+        {
+          "token": "[email]",
+          "pattern": "[^\\s@]+@[^\\s@]+\\.[^\\s@]+"
+        },
+        {
+          "token": "[token]",
+          "pattern": "[A-Za-z0-9_-]{32,}"
+        },
+        {
+          "token": "[num]",
+          "pattern": "[0-9]{9,}"
+        },
+        {
+          "token": "[phone]",
+          "pattern": "\\+?[0-9][0-9 ().-]{7,}[0-9]"
+        }
+      ],
+      "path_output": "First matching rule (in order) replaces the whole segment with its token. Unmasked segments keep their raw percent-encoded text, so the result never contains whitespace, ? or #. Known over-masking: date-like segments (2026-11-13) match the phone rule; this errs toward privacy.",
+      "hash_routing": "Only when data-hash-routing is on and location.hash starts with '#/': route = text after '#' up to (not including) the first '?', '&' or '='; path = location.pathname without trailing '/' + route. The rest of the fragment is discarded and never collected (no query from inside the fragment; only location.search goes through the query rules). Any other fragment, or hash routing off: path = location.pathname.",
+      "dpath": "click.dpath = new URL(href).pathname through path_decode + path_segment_rules (no hash routing, no query).",
+      "server_q": "props.q values arrive already decoded (JSON strings). The server never decodes them again. It keeps only utm_* + site settings.query_allow keys and drops a parameter whose value matches nested_encoding_pattern or any value_drop_rules entry (masked_path_events +1).",
+      "server_path": "The server re-runs path_decode + path_segment_rules on path and click.dpath (second line of defence; idempotent on SDK output) and then applies site normalize rules. Any masking → masked_path_events +1."
+    }
+  },
+  "query": {
+    "max_range_days": 400,
+    "top_n_default": 10,
+    "top_n_max": 100,
+    "rows_max": 500,
+    "fields_by_stage": {
+      "overview": {
+        "M1": [
+          "session_basis.sessions",
+          "session_basis.visitors",
+          "session_basis.bounce",
+          "session_basis.single_page",
+          "session_basis.session_span_ms_median",
+          "event_basis.pageviews",
+          "series",
+          "series_hourly"
+        ],
+        "M2": [
+          "session_basis.engaged",
+          "session_basis.session_active_ms_median",
+          "session_basis.memory_id",
+          "compare",
+          "meta.coverage"
+        ]
+      },
+      "pages": {
+        "M2": [
+          "*"
+        ]
+      },
+      "sections": {
+        "M2": [
+          "*"
+        ]
+      },
+      "transitions": {
+        "M2": [
+          "*"
+        ]
+      },
+      "sources": {
+        "M2": [
+          "*"
+        ]
+      },
+      "devices": {
+        "M2": [
+          "*"
+        ]
+      },
+      "goal_metrics": {
+        "M2": [
+          "*"
+        ]
+      },
+      "data_quality": {
+        "M2": [
+          "*"
+        ]
+      },
+      "annotations": {
+        "M2": [
+          "*"
+        ]
+      }
+    }
+  },
+  "auth": {
+    "session_cookie": "tm_session",
+    "csrf_header": "X-CSRF-Token",
+    "pre_session_endpoints": [
+      "POST /api/v1/auth/setup",
+      "POST /api/v1/auth/login",
+      "POST /api/v1/auth/accept-invite"
+    ],
+    "request_content_type": "application/json",
+    "origin_or_token_error": {
+      "status": 403,
+      "error": "csrf"
+    },
+    "wrong_content_type_error": {
+      "status": 400,
+      "error": "validation_failed"
+    },
+    "csrf_note": "Pre-session endpoints: Origin must equal the server origin (missing, null or different → 403 csrf), then Content-Type must be application/json (else 400 validation_failed); no X-CSRF-Token (ignored if sent). Success always issues a new session id and a new csrf_token and invalidates any tm_session sent with the request. Every other non-GET/HEAD request: session + X-CSRF-Token bound to that session + same Origin (else 403 csrf); a request body must be application/json (else 400 validation_failed); bodiless requests send no body.",
+    "session_idle_ms": 43200000,
+    "session_absolute_ms": 604800000,
+    "password_min": 12,
+    "password_max": 256
+  }
+}

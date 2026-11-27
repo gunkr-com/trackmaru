@@ -1,0 +1,647 @@
+{
+  "id": "FX-01",
+  "title": "Normal baseline: 2 visitors, 3 sessions, bot excluded",
+  "kind": "api",
+  "stage": "M2",
+  "plan_ref": "claude-plan-v2.md §7 FX-01",
+  "now": "2026-11-25T00:00:00Z",
+  "sites": [
+    {
+      "alias": "S1",
+      "tz": "America/Los_Angeles",
+      "origins": [
+        "https://site-one.example"
+      ],
+      "goals": [
+        {
+          "alias": "G_res",
+          "name": "Resume download click",
+          "kind": "intent",
+          "rule": {
+            "type": "click",
+            "kind": "download",
+            "dpath": "/files/resume*"
+          }
+        },
+        {
+          "alias": "G_soc",
+          "name": "Social channel move",
+          "kind": "channel_move",
+          "rule": {
+            "type": "click",
+            "kind": "outbound",
+            "host": "social.example"
+          }
+        },
+        {
+          "alias": "G_proj",
+          "name": "Projects visit",
+          "kind": "content",
+          "rule": {
+            "type": "pageview_path",
+            "match": "prefix",
+            "value": "/projects"
+          }
+        }
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000021",
+          "page": "00000000-0000-4000-8000-000000000031",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197640000,
+        "received_at": 1795197640000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "type": "engagement",
+          "ts": 1795197640000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000021",
+          "page": "00000000-0000-4000-8000-000000000031",
+          "seq": 2,
+          "path": "/",
+          "props": {
+            "active_ms": 20000,
+            "visible_ms": 40000,
+            "scroll_pct": 60,
+            "final": true,
+            "sections": [
+              {
+                "id": "hero",
+                "seen": true,
+                "vis_ms": 8000,
+                "act_ms": 6000,
+                "max_run_ms": 8000,
+                "first_ms": 0
+              },
+              {
+                "id": "projects",
+                "seen": true,
+                "vis_ms": 500,
+                "act_ms": 500,
+                "max_run_ms": 500,
+                "first_ms": 30000
+              },
+              {
+                "id": "contact",
+                "seen": false,
+                "vis_ms": 0,
+                "act_ms": 0,
+                "max_run_ms": 0,
+                "first_ms": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197640000,
+        "received_at": 1795197640000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000103",
+          "type": "pageview",
+          "ts": 1795197640000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000021",
+          "page": "00000000-0000-4000-8000-000000000032",
+          "seq": 1,
+          "path": "/projects",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "spa",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197690000,
+        "received_at": 1795197690000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000104",
+          "type": "click",
+          "ts": 1795197690000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000021",
+          "page": "00000000-0000-4000-8000-000000000032",
+          "seq": 2,
+          "path": "/projects",
+          "props": {
+            "kind": "download",
+            "dpath": "/files/resume.pdf",
+            "ext": "pdf",
+            "section": "list"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197730000,
+        "received_at": 1795197730000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000105",
+          "type": "engagement",
+          "ts": 1795197730000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000021",
+          "page": "00000000-0000-4000-8000-000000000032",
+          "seq": 3,
+          "path": "/projects",
+          "props": {
+            "active_ms": 60000,
+            "visible_ms": 90000,
+            "scroll_pct": 100,
+            "final": true,
+            "sections": [
+              {
+                "id": "list",
+                "seen": true,
+                "vis_ms": 70000,
+                "act_ms": 50000,
+                "max_run_ms": 40000,
+                "first_ms": 2000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795201200000,
+        "received_at": 1795201200000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000106",
+          "type": "pageview",
+          "ts": 1795201200000,
+          "anon": "00000000-0000-4000-8000-000000000012",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000022",
+          "page": "00000000-0000-4000-8000-000000000033",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": "search.example",
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795201205000,
+        "received_at": 1795201205000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000107",
+          "type": "engagement",
+          "ts": 1795201205000,
+          "anon": "00000000-0000-4000-8000-000000000012",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000022",
+          "page": "00000000-0000-4000-8000-000000000033",
+          "seq": 2,
+          "path": "/",
+          "props": {
+            "active_ms": 3000,
+            "visible_ms": 5000,
+            "scroll_pct": 25,
+            "final": true,
+            "sections": [
+              {
+                "id": "hero",
+                "seen": true,
+                "vis_ms": 3000,
+                "act_ms": 3000,
+                "max_run_ms": 3000,
+                "first_ms": 0
+              },
+              {
+                "id": "projects",
+                "seen": false,
+                "vis_ms": 0,
+                "act_ms": 0,
+                "max_run_ms": 0,
+                "first_ms": null
+              },
+              {
+                "id": "contact",
+                "seen": false,
+                "vis_ms": 0,
+                "act_ms": 0,
+                "max_run_ms": 0,
+                "first_ms": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795215600000,
+        "received_at": 1795215600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000108",
+          "type": "pageview",
+          "ts": 1795215600000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000023",
+          "page": "00000000-0000-4000-8000-000000000034",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795215630000,
+        "received_at": 1795215630000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000109",
+          "type": "click",
+          "ts": 1795215630000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000023",
+          "page": "00000000-0000-4000-8000-000000000034",
+          "seq": 2,
+          "path": "/",
+          "props": {
+            "kind": "outbound",
+            "host": "social.example",
+            "section": "contact"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795215631000,
+        "received_at": 1795215631000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000110",
+          "type": "engagement",
+          "ts": 1795215631000,
+          "anon": "00000000-0000-4000-8000-000000000011",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000023",
+          "page": "00000000-0000-4000-8000-000000000034",
+          "seq": 3,
+          "path": "/",
+          "props": {
+            "active_ms": 12000,
+            "visible_ms": 31000,
+            "scroll_pct": 100,
+            "final": true,
+            "sections": [
+              {
+                "id": "hero",
+                "seen": true,
+                "vis_ms": 2000,
+                "act_ms": 0,
+                "max_run_ms": 2000,
+                "first_ms": 0
+              },
+              {
+                "id": "projects",
+                "seen": true,
+                "vis_ms": 1500,
+                "act_ms": 0,
+                "max_run_ms": 1500,
+                "first_ms": 5000
+              },
+              {
+                "id": "contact",
+                "seen": true,
+                "vis_ms": 4000,
+                "act_ms": 4000,
+                "max_run_ms": 4000,
+                "first_ms": 20000
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795204800000,
+        "received_at": 1795204800000,
+        "agent": "Mozilla/5.0 (compatible; Googlebot/2.1)",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000111",
+          "type": "pageview",
+          "ts": 1795204800000,
+          "anon": "00000000-0000-4000-8000-000000000019",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000029",
+          "page": "00000000-0000-4000-8000-000000000039",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "stage_notes": "M1 pass uses the same batches WITHOUT the engagement events (batches 1,4,6,9) and checks only expected.m1. M2 checks expected.m2. session_span s1 must be 90000 (e1→e4, interactive only); 130000 means engagement leaked into span → FAIL.",
+  "expected": {
+    "m1": {
+      "overview 2026-11-20..2026-11-20": {
+        "session_basis": {
+          "sessions": 3,
+          "visitors": 2,
+          "bounce": {
+            "num": 1,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "single_page": {
+            "num": 2,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.6666666666666666
+          },
+          "session_span_ms_median": 30000
+        },
+        "event_basis": {
+          "pageviews": 4
+        },
+        "meta.exclusions.bot_events": 1
+      }
+    },
+    "m2": {
+      "overview 2026-11-20..2026-11-20": {
+        "session_basis": {
+          "sessions": 3,
+          "visitors": 2,
+          "bounce": {
+            "num": 1,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "single_page": {
+            "num": 2,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.6666666666666666
+          },
+          "engaged": {
+            "num": 2,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.6666666666666666
+          },
+          "session_span_ms_median": 30000,
+          "session_active_ms_median": 12000
+        },
+        "event_basis": {
+          "pageviews": 4
+        }
+      },
+      "pages 2026-11-20..2026-11-20 path=/": {
+        "pageviews": 3,
+        "entries": 3,
+        "exits": 2,
+        "exit_rate": {
+          "num": 2,
+          "den": 3,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": 0.6666666666666666
+        },
+        "active_ms_median": 12000,
+        "visible_ms_median": 31000
+      },
+      "sections path=/": {
+        "hero": {
+          "inventory": 3,
+          "seen": {
+            "num": 3,
+            "den": 3,
+            "den_type": "section_inventory",
+            "low_sample": true,
+            "rate": 1.0
+          },
+          "exposed": {
+            "num": 3,
+            "den": 3,
+            "den_type": "section_inventory",
+            "low_sample": true,
+            "rate": 1.0
+          }
+        },
+        "projects": {
+          "inventory": 3,
+          "seen": {
+            "num": 2,
+            "den": 3,
+            "den_type": "section_inventory",
+            "low_sample": true,
+            "rate": 0.6666666666666666
+          },
+          "exposed": {
+            "num": 1,
+            "den": 3,
+            "den_type": "section_inventory",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "glimpsed_of_seen": {
+            "num": 1,
+            "den": 2,
+            "den_type": "section_seen",
+            "low_sample": true,
+            "rate": 0.5
+          }
+        },
+        "contact": {
+          "inventory": 3,
+          "seen": {
+            "num": 1,
+            "den": 3,
+            "den_type": "section_inventory",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "exposed": {
+            "num": 1,
+            "den": 3,
+            "den_type": "section_inventory",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "vis_ms_median": 4000
+        }
+      },
+      "goals": {
+        "G_res": {
+          "events": 1,
+          "sessions": {
+            "num": 1,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "visitors": {
+            "num": 1,
+            "den": 2,
+            "den_type": "visitor",
+            "low_sample": true,
+            "rate": 0.5
+          }
+        },
+        "G_soc": {
+          "events": 1,
+          "sessions": {
+            "num": 1,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          },
+          "visitors": {
+            "num": 1,
+            "den": 2,
+            "den_type": "visitor",
+            "low_sample": true,
+            "rate": 0.5
+          },
+          "by_section path=/ section=contact": {
+            "num": 1,
+            "den": 1,
+            "den_type": "section_exposed",
+            "low_sample": true,
+            "rate": 1.0
+          }
+        },
+        "G_proj": {
+          "sessions": {
+            "num": 1,
+            "den": 3,
+            "den_type": "session",
+            "low_sample": true,
+            "rate": 0.3333333333333333
+          }
+        }
+      },
+      "transitions path=/": {
+        "next": [
+          {
+            "path": "/projects",
+            "count": 1
+          }
+        ],
+        "exits": 2
+      },
+      "meta.exclusions.bot_events": 1
+    }
+  }
+}

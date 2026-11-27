@@ -1,0 +1,1339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:trackmaru:contracts:v1:admin-api.schema.json",
+  "title": "AdminApi",
+  "description": "Auth and management API (same origin, session cookie). Pre-session POST setup/login/accept-invite: strict same Origin + application/json, no CSRF token; every other non-GET: session-bound X-CSRF-Token + same Origin (admin-api.md §공통 규칙). Unauthorized or non-member site → 404 not_found; viewer on owner-only route → 403 forbidden.",
+  "$defs": {
+    "User": {
+      "title": "User",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "login"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "login": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.@+-]{3,64}$",
+          "description": "Operator login id (instance account, not a visitor)."
+        }
+      }
+    },
+    "Membership": {
+      "title": "Membership",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_id",
+        "role"
+      ],
+      "properties": {
+        "site_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "viewer"
+          ]
+        }
+      }
+    },
+    "AuthState": {
+      "title": "AuthState",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setup_required",
+        "authenticated"
+      ],
+      "properties": {
+        "setup_required": {
+          "type": "boolean"
+        },
+        "authenticated": {
+          "type": "boolean"
+        }
+      },
+      "description": "GET /api/v1/auth/state (public). Reveals no account data."
+    },
+    "SetupRequest": {
+      "title": "SetupRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setup_token",
+        "login",
+        "password"
+      ],
+      "properties": {
+        "setup_token": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_-]{32,128}$"
+        },
+        "login": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.@+-]{3,64}$",
+          "description": "Operator login id (instance account, not a visitor)."
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 256
+        }
+      },
+      "description": "POST /api/v1/auth/setup. One-time token printed by the server CLI; closed after first use (409 setup_closed)."
+    },
+    "LoginRequest": {
+      "title": "LoginRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "login",
+        "password"
+      ],
+      "properties": {
+        "login": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.@+-]{3,64}$",
+          "description": "Operator login id (instance account, not a visitor)."
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "AcceptInviteRequest": {
+      "title": "AcceptInviteRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invite_token",
+        "password"
+      ],
+      "properties": {
+        "invite_token": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_-]{32,128}$"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 256
+        }
+      }
+    },
+    "Me": {
+      "title": "Me",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "csrf_token",
+        "memberships"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "csrf_token": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_-]{32,128}$"
+        },
+        "memberships": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/Membership"
+          }
+        }
+      },
+      "description": "Response of setup, login, accept-invite and GET /api/v1/auth/me. setup/login/accept-invite always set a new tm_session cookie with a new csrf_token and invalidate any session cookie sent with the request."
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "respect_signals",
+        "query_allow"
+      ],
+      "properties": {
+        "respect_signals": {
+          "type": "boolean",
+          "description": "Snippet-generation value: the install screen writes it into data-respect-signals. The server does not enforce it; the installed snippet attribute is what applies, so changing it requires redeploying the snippet (fixed UI warning). Default true; real-site default is user decision U-03."
+        },
+        "query_allow": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "allOf": [
+              {
+                "not": {
+                  "enum": [
+                    "email",
+                    "e_mail",
+                    "mail",
+                    "phone",
+                    "tel",
+                    "mobile",
+                    "name",
+                    "first_name",
+                    "last_name",
+                    "full_name",
+                    "username",
+                    "user",
+                    "user_id",
+                    "userid",
+                    "password",
+                    "pass",
+                    "pwd",
+                    "token",
+                    "access_token",
+                    "secret",
+                    "ssn",
+                    "sin",
+                    "address",
+                    "ip",
+                    "dob",
+                    "birthday",
+                    "card",
+                    "iban"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "pattern": "(^|_)(email|mail|phone|tel|mobile|name|user|username|password|pass|pwd|token|secret|ssn|sin|address|addr|ip|dob|birth|birthday|card|iban|session|sessionid|sid|auth|key|apikey|code|sig|signature|otp|jwt|reset|nonce|state|ticket)(_|$)"
+                }
+              }
+            ]
+          },
+          "description": "Extra query keys allowed besides utm_*. Identity/credential-like keys are rejected (400 forbidden_prop_key). Values of allowed keys are still dropped by privacy.value_drop_rules."
+        }
+      },
+      "description": "Extra query keys allowed in addition to utm_*."
+    },
+    "SiteKey": {
+      "title": "SiteKey",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_id",
+        "public_key",
+        "active",
+        "created_at",
+        "revoked_at"
+      ],
+      "properties": {
+        "key_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^pk_[0-9A-Za-z]{24}$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "SiteSummary": {
+      "title": "SiteSummary",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_id",
+        "name",
+        "timezone",
+        "role",
+        "last_received_at",
+        "created_at"
+      ],
+      "properties": {
+        "site_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "timezone": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/TimeZone"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "viewer"
+          ]
+        },
+        "last_received_at": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        }
+      }
+    },
+    "SiteList": {
+      "title": "SiteList",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sites"
+      ],
+      "properties": {
+        "sites": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/SiteSummary"
+          }
+        }
+      },
+      "description": "Lists only sites the user is a member of. No cross-site totals."
+    },
+    "SiteDetail": {
+      "title": "SiteDetail",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_id",
+        "name",
+        "timezone",
+        "retention_days",
+        "settings",
+        "origins",
+        "keys",
+        "role",
+        "created_at"
+      ],
+      "properties": {
+        "site_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid",
+          "description": "Site UUID. Also the SDK data-storage-id / storageId (local storage namespace, not secret, never sent in events)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "timezone": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/TimeZone"
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "settings": {
+          "$ref": "#/$defs/SiteSettings"
+        },
+        "origins": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Origin"
+          }
+        },
+        "keys": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/SiteKey"
+          }
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "viewer"
+          ]
+        },
+        "created_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        }
+      }
+    },
+    "SiteCreate": {
+      "title": "SiteCreate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "timezone",
+        "origins"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "timezone": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/TimeZone"
+        },
+        "origins": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Origin"
+          },
+          "minItems": 1
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        }
+      }
+    },
+    "SiteCreated": {
+      "title": "SiteCreated",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site",
+        "key"
+      ],
+      "properties": {
+        "site": {
+          "$ref": "#/$defs/SiteDetail"
+        },
+        "key": {
+          "$ref": "#/$defs/SiteKey"
+        }
+      }
+    },
+    "SiteUpdate": {
+      "title": "SiteUpdate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "timezone": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/TimeZone"
+        },
+        "retention_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650
+        },
+        "settings": {
+          "$ref": "#/$defs/SiteSettings"
+        }
+      },
+      "description": "PATCH, owner only. Timezone change is recorded in config history and annotations.",
+      "minProperties": 1
+    },
+    "SiteDeleteRequest": {
+      "title": "SiteDeleteRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirm_name"
+      ],
+      "properties": {
+        "confirm_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "description": "DELETE body; must equal the site name. Ledger-first protocol (M3)."
+    },
+    "DeletionAccepted": {
+      "title": "DeletionAccepted",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_seq"
+      ],
+      "properties": {
+        "ledger_seq": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "Returned only after the external ledger line is fsynced AND the DB transaction committed."
+    },
+    "VisitorDeletionRequest": {
+      "title": "VisitorDeletionRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anon_id"
+      ],
+      "properties": {
+        "anon_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        }
+      },
+      "description": "POST /sites/{id}/visitor-deletions, owner (M3)."
+    },
+    "OriginsPut": {
+      "title": "OriginsPut",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origins"
+      ],
+      "properties": {
+        "origins": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Origin"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "KeyRotateRequest": {
+      "title": "KeyRotateRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revoke_key_id"
+      ],
+      "properties": {
+        "revoke_key_id": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "POST /sites/{id}/keys: issue a new key; optionally revoke an old one in the same step. Revoked keys get 403 immediately."
+    },
+    "ClickGoalRule": {
+      "title": "ClickGoalRule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "click"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "outbound",
+            "download",
+            "contact",
+            "tagged"
+          ]
+        },
+        "host": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Host"
+        },
+        "dpath": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^/[^?#\\s]*\\*?$",
+          "description": "Exact path, or prefix when ending with '*'."
+        },
+        "scheme": {
+          "type": "string",
+          "enum": [
+            "mailto",
+            "tel"
+          ]
+        },
+        "label": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "section": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        }
+      },
+      "description": "All present matchers must match (AND). At least one matcher besides type.",
+      "minProperties": 2
+    },
+    "PageviewGoalRule": {
+      "title": "PageviewGoalRule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "match",
+        "value"
+      ],
+      "properties": {
+        "type": {
+          "const": "pageview_path"
+        },
+        "match": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "prefix",
+            "pattern"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^/[^?#\\s]*$"
+        }
+      },
+      "description": "pattern uses path-rule syntax (':name' one segment, trailing '*' rest). Matched against the normalized path."
+    },
+    "FormGoalRule": {
+      "title": "FormGoalRule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "stage"
+      ],
+      "properties": {
+        "type": {
+          "const": "form"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "submit",
+            "success"
+          ]
+        },
+        "form": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        }
+      }
+    },
+    "CustomGoalRule": {
+      "title": "CustomGoalRule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "name"
+      ],
+      "properties": {
+        "type": {
+          "const": "custom"
+        },
+        "name": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "attrs": {
+          "type": "object",
+          "maxProperties": 5,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]{1,32}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "GoalRule": {
+      "title": "GoalRule",
+      "description": "Evaluated at query time over stored events (retroactive).",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PageviewGoalRule"
+        },
+        {
+          "$ref": "#/$defs/ClickGoalRule"
+        },
+        {
+          "$ref": "#/$defs/FormGoalRule"
+        },
+        {
+          "$ref": "#/$defs/CustomGoalRule"
+        }
+      ]
+    },
+    "Goal": {
+      "title": "Goal",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal_id",
+        "name",
+        "kind",
+        "rule",
+        "created_at"
+      ],
+      "properties": {
+        "goal_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "$ref": "urn:trackmaru:contracts:v1:query-api.schema.json#/$defs/GoalKind"
+        },
+        "rule": {
+          "$ref": "#/$defs/GoalRule"
+        },
+        "created_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        }
+      }
+    },
+    "GoalList": {
+      "title": "GoalList",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goals"
+      ],
+      "properties": {
+        "goals": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/Goal"
+          }
+        }
+      }
+    },
+    "GoalCreate": {
+      "title": "GoalCreate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "rule"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "$ref": "urn:trackmaru:contracts:v1:query-api.schema.json#/$defs/GoalKind"
+        },
+        "rule": {
+          "$ref": "#/$defs/GoalRule"
+        }
+      }
+    },
+    "GoalUpdate": {
+      "title": "GoalUpdate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "$ref": "urn:trackmaru:contracts:v1:query-api.schema.json#/$defs/GoalKind"
+        },
+        "rule": {
+          "$ref": "#/$defs/GoalRule"
+        }
+      },
+      "minProperties": 1
+    },
+    "GoalPreviewRequest": {
+      "title": "GoalPreviewRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/GoalRule"
+        }
+      }
+    },
+    "GoalPreview": {
+      "title": "GoalPreview",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matches_7d",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "matches_7d": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "to": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        }
+      },
+      "description": "Matching events in the last 7 site-local days; 0 shows a warning in the UI."
+    },
+    "NormalizePathRule": {
+      "title": "NormalizePathRule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "pattern"
+      ],
+      "properties": {
+        "kind": {
+          "const": "normalize"
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^/([A-Za-z0-9._~%-]+|:[a-z_]{1,32})?(/([A-Za-z0-9._~%-]+|:[a-z_]{1,32}))*$"
+        }
+      },
+      "description": "'/order/:id' rewrites matching paths to the pattern text itself."
+    },
+    "GroupPathRule": {
+      "title": "GroupPathRule",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name",
+        "pattern"
+      ],
+      "properties": {
+        "kind": {
+          "const": "group"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.:-]{1,64}$"
+        },
+        "pattern": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^/[^?#\\s]*$",
+          "description": "Path-rule syntax; trailing '*' matches the rest."
+        }
+      }
+    },
+    "PathRule": {
+      "title": "PathRule",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NormalizePathRule"
+        },
+        {
+          "$ref": "#/$defs/GroupPathRule"
+        }
+      ]
+    },
+    "PathRules": {
+      "title": "PathRules",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rules"
+      ],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/PathRule"
+          }
+        }
+      },
+      "description": "GET/PUT /sites/{id}/path-rules. Order matters: first matching normalize rule wins."
+    },
+    "InternalRanges": {
+      "title": "InternalRanges",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cidrs"
+      ],
+      "properties": {
+        "cidrs": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Cidr"
+          }
+        }
+      },
+      "description": "GET/PUT /sites/{id}/internal-ranges. Matched in memory at ingest; IP never stored."
+    },
+    "CustomPropType": {
+      "title": "CustomPropType",
+      "type": "string",
+      "enum": [
+        "slug",
+        "number",
+        "bool"
+      ]
+    },
+    "CustomPropKey": {
+      "title": "CustomPropKey",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type",
+        "created_at"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,32}$"
+        },
+        "type": {
+          "$ref": "#/$defs/CustomPropType"
+        },
+        "created_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        }
+      }
+    },
+    "CustomPropKeyList": {
+      "title": "CustomPropKeyList",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keys"
+      ],
+      "properties": {
+        "keys": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/CustomPropKey"
+          }
+        }
+      }
+    },
+    "CustomPropKeyCreate": {
+      "title": "CustomPropKeyCreate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "type"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,32}$",
+          "allOf": [
+            {
+              "not": {
+                "enum": [
+                  "email",
+                  "e_mail",
+                  "mail",
+                  "phone",
+                  "tel",
+                  "mobile",
+                  "name",
+                  "first_name",
+                  "last_name",
+                  "full_name",
+                  "username",
+                  "user",
+                  "user_id",
+                  "userid",
+                  "password",
+                  "pass",
+                  "pwd",
+                  "token",
+                  "access_token",
+                  "secret",
+                  "ssn",
+                  "sin",
+                  "address",
+                  "ip",
+                  "dob",
+                  "birthday",
+                  "card",
+                  "iban"
+                ]
+              }
+            },
+            {
+              "not": {
+                "pattern": "(^|_)(email|mail|phone|tel|mobile|name|user|username|password|pass|pwd|token|secret|ssn|sin|address|addr|ip|dob|birth|birthday|card|iban)(_|$)"
+              }
+            }
+          ],
+          "description": "Identity-like keys are rejected by exact list and by underscore-separated segment (e.g. user_email, phone_number, auth_token, plan_name) → 400 forbidden_prop_key. Operators must not put personal values into slug values either (fixed UI warning)."
+        },
+        "type": {
+          "$ref": "#/$defs/CustomPropType"
+        }
+      }
+    },
+    "Member": {
+      "title": "Member",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "login",
+        "role",
+        "pending"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "login": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.@+-]{3,64}$",
+          "description": "Operator login id (instance account, not a visitor)."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "viewer"
+          ]
+        },
+        "pending": {
+          "type": "boolean",
+          "description": "Invite not yet accepted."
+        }
+      }
+    },
+    "MemberList": {
+      "title": "MemberList",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "members"
+      ],
+      "properties": {
+        "members": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/Member"
+          }
+        }
+      }
+    },
+    "MemberInvite": {
+      "title": "MemberInvite",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "login",
+        "role"
+      ],
+      "properties": {
+        "login": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.@+-]{3,64}$",
+          "description": "Operator login id (instance account, not a visitor)."
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "viewer"
+          ]
+        }
+      }
+    },
+    "MemberInvited": {
+      "title": "MemberInvited",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "invite_token",
+        "expires_at"
+      ],
+      "properties": {
+        "user_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "invite_token": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_-]{32,128}$"
+        },
+        "expires_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        }
+      },
+      "description": "invite_token is shown once; only its hash is stored."
+    },
+    "MemberRoleUpdate": {
+      "title": "MemberRoleUpdate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "viewer"
+          ]
+        }
+      },
+      "description": "The last owner cannot be demoted or removed (409 conflict)."
+    },
+    "ConfigChange": {
+      "title": "ConfigChange",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change_id",
+        "at",
+        "user_id",
+        "entity",
+        "action",
+        "summary"
+      ],
+      "properties": {
+        "change_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "user_id": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entity": {
+          "type": "string",
+          "enum": [
+            "site",
+            "settings",
+            "origins",
+            "keys",
+            "goal",
+            "path_rules",
+            "internal_ranges",
+            "custom_prop_keys",
+            "members",
+            "retention"
+          ]
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "update",
+            "delete"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "ConfigHistory": {
+      "title": "ConfigHistory",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changes"
+      ],
+      "properties": {
+        "changes": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/ConfigChange"
+          }
+        }
+      }
+    },
+    "AnnotationCreate": {
+      "title": "AnnotationCreate",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "text"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "description": "POST /sites/{id}/annotations (owner). kind is always manual; automatic kinds are created by the server."
+    },
+    "InstallStatus": {
+      "title": "InstallStatus",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "last_received_at",
+        "recent_rejections"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "waiting",
+            "receiving",
+            "rejected"
+          ]
+        },
+        "last_received_at": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recent_rejections": {
+          "$ref": "urn:trackmaru:contracts:v1:query-api.schema.json#/$defs/RejectionCounts"
+        }
+      },
+      "description": "GET /sites/{id}/install-status. 'rejected' = only rejections (e.g. origin_denied) in the last 24 h."
+    },
+    "Healthz": {
+      "title": "Healthz",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "const": "ok"
+        }
+      }
+    },
+    "Readyz": {
+      "title": "Readyz",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "not_ready"
+          ]
+        },
+        "checks": {
+          "title": "ReadyChecks",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "db",
+            "migrations",
+            "ledger"
+          ],
+          "properties": {
+            "db": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "fail"
+              ]
+            },
+            "migrations": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "pending",
+                "fail"
+              ]
+            },
+            "ledger": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "replaying",
+                "fail_closed"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

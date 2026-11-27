@@ -1,0 +1,225 @@
+{
+  "id": "FX-06",
+  "title": "Missing, out-of-order and duplicate snapshots; orphan",
+  "kind": "api",
+  "stage": "M2",
+  "plan_ref": "claude-plan-v2.md §7 FX-06",
+  "now": "2026-11-25T00:00:00Z",
+  "sites": [
+    {
+      "alias": "S1",
+      "tz": "America/Los_Angeles",
+      "origins": [
+        "https://site-one.example"
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "delivery": {
+        "sent_at": 1795197600000,
+        "received_at": 1795197600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000301",
+          "type": "pageview",
+          "ts": 1795197600000,
+          "anon": "00000000-0000-4000-8000-000000000016",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000027",
+          "page": "00000000-0000-4000-8000-000000000061",
+          "seq": 1,
+          "path": "/six",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197660000,
+        "received_at": 1795197660000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000302",
+          "type": "pageview",
+          "ts": 1795197660000,
+          "anon": "00000000-0000-4000-8000-000000000016",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000027",
+          "page": "00000000-0000-4000-8000-000000000062",
+          "seq": 1,
+          "path": "/seven",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "spa",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197780000,
+        "received_at": 1795197780000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000304",
+          "type": "engagement",
+          "ts": 1795197780000,
+          "anon": "00000000-0000-4000-8000-000000000016",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000027",
+          "page": "00000000-0000-4000-8000-000000000062",
+          "seq": 4,
+          "path": "/seven",
+          "props": {
+            "active_ms": 9000,
+            "visible_ms": 12000,
+            "scroll_pct": 50,
+            "final": true,
+            "sections": []
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197720000,
+        "received_at": 1795197720000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000303",
+          "type": "engagement",
+          "ts": 1795197720000,
+          "anon": "00000000-0000-4000-8000-000000000016",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000027",
+          "page": "00000000-0000-4000-8000-000000000062",
+          "seq": 2,
+          "path": "/seven",
+          "props": {
+            "active_ms": 5000,
+            "visible_ms": 6000,
+            "scroll_pct": 30,
+            "final": false,
+            "sections": []
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197720000,
+        "received_at": 1795197720000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000303",
+          "type": "engagement",
+          "ts": 1795197720000,
+          "anon": "00000000-0000-4000-8000-000000000016",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000027",
+          "page": "00000000-0000-4000-8000-000000000062",
+          "seq": 2,
+          "path": "/seven",
+          "props": {
+            "active_ms": 5000,
+            "visible_ms": 6000,
+            "scroll_pct": 30,
+            "final": false,
+            "sections": []
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795197840000,
+        "received_at": 1795197840000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S1",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000305",
+          "type": "engagement",
+          "ts": 1795197840000,
+          "anon": "00000000-0000-4000-8000-000000000016",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000027",
+          "page": "00000000-0000-4000-8000-000000000069",
+          "seq": 2,
+          "path": "/ghost",
+          "props": {
+            "active_ms": 1000,
+            "visible_ms": 1000,
+            "scroll_pct": 10,
+            "final": true,
+            "sections": []
+          }
+        }
+      ]
+    }
+  ],
+  "stage_notes": "seq4 arrives before seq2 (order independence). seq2 sent twice with the same id (one row). seq3 is lost. Duplicate-id storage (one row) is also an M1-02 check.",
+  "expected": {
+    "stored rows for id 00000000-0000-4000-8000-000000000303": 1,
+    "pages path=/seven": {
+      "active_ms_median": 9000
+    },
+    "pages path=/six": {
+      "active_ms_median": null,
+      "engagement_coverage": {
+        "num": 0,
+        "den": 1,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 0.0
+      }
+    },
+    "data_quality": {
+      "engagement_coverage": {
+        "num": 1,
+        "den": 2,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 0.5
+      },
+      "seq_gap": {
+        "num": 1,
+        "den": 5,
+        "den_type": "seq_slot",
+        "low_sample": true,
+        "rate": 0.2
+      },
+      "orphan_events": 1
+    }
+  }
+}

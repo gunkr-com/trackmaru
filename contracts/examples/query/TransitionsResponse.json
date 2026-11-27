@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "site_id": "00000000-0000-4000-8000-000000000100",
+    "from": "2026-11-20",
+    "to": "2026-11-20",
+    "tz": "America/Los_Angeles",
+    "tzdata": "2026f",
+    "generated_at": "2026-11-23T00:00:00Z",
+    "contract": 2,
+    "metrics_version": 2,
+    "stage": "M2",
+    "provisional": false,
+    "unavailable": [],
+    "exclusions": {
+      "bot_events": 1,
+      "internal_events": 0
+    },
+    "coverage": {
+      "engagement_coverage": {
+        "num": 4,
+        "den": 4,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 1.0
+      },
+      "seq_gap": {
+        "num": 0,
+        "den": 10,
+        "den_type": "seq_slot",
+        "low_sample": true,
+        "rate": 0.0
+      }
+    },
+    "compare": null,
+    "filters": {
+      "path_group": null,
+      "source": null,
+      "device": null
+    }
+  },
+  "data": {
+    "path": "/",
+    "entries": 3,
+    "exits": 2,
+    "previous": [],
+    "next": [
+      {
+        "path": "/projects",
+        "count": 1
+      }
+    ]
+  }
+}

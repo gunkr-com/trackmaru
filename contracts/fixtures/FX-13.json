@@ -1,0 +1,20 @@
+{
+  "id": "FX-13",
+  "title": "Deletion survives backup restore",
+  "kind": "ops",
+  "stage": "M3",
+  "plan_ref": "claude-plan-v2.md §7 FX-13",
+  "scenario": [
+    "t0 DB backup.",
+    "t1 delete site S3 (ledger_seq 1); delete visitor A5 on S1 (ledger_seq 2).",
+    "Restore the t0 DB backup; keep the ledger volume.",
+    "Start the app."
+  ],
+  "expected": {
+    "startup": "watermark 0 < ledger max 2 → replay seq 1 and 2, then /readyz ready",
+    "S3 events and config": 0,
+    "S1 events of A5": 0,
+    "other data": "t0 state",
+    "requests during replay (collect, query, export, admin)": 503
+  }
+}

@@ -1,0 +1,15 @@
+# HTTPS reverse-proxy example for Trackmaru. Replace the example hostname with your own.
+# Visitor IP addresses must not be logged anywhere: Caddy writes no HTTP access log unless a `log` directive is added
+# to a site block, and the default logger below is discarded so error lines cannot carry client addresses either.
+# Set TM_TRUST_PROXY on the app to this proxy's address/CIDR so rate limits use the forwarded client address
+# (in memory only; trackmaru never stores it).
+{
+	log default {
+		output discard
+	}
+}
+
+analytics.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+}

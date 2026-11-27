@@ -1,0 +1,43 @@
+{
+  "id": "FX-09",
+  "title": "Tall section exposure and fast pass",
+  "kind": "browser",
+  "stage": "M2",
+  "plan_ref": "claude-plan-v2.md §7 FX-09",
+  "scenario": [
+    "viewport height 800px.",
+    "'tall' (2000px) occupies 700px of the viewport (87.5% viewport, ratio 0.35) for 1500ms.",
+    "'fast' (300px, ratio 1.0) visible 400ms then scrolled past.",
+    "Two page instances: pv1 clicks a button with data-tm-click inside 'tall' (goal kind channel_move); pv2 tall exposed, no click.",
+    "Re-entering tall in the same page instance."
+  ],
+  "expected": {
+    "tall": {
+      "seen": true,
+      "max_run_ms >=": 1500,
+      "exposed": true
+    },
+    "fast": {
+      "seen": true,
+      "max_run_ms": 400,
+      "exposed": false,
+      "glimpsed": true
+    },
+    "goal by_section tall": {
+      "num": 1,
+      "den": 2,
+      "den_type": "section_exposed",
+      "low_sample": true,
+      "rate": 0.5
+    },
+    "goal sessions": {
+      "num": 1,
+      "den": 2,
+      "den_type": "session",
+      "low_sample": true,
+      "rate": 0.5
+    },
+    "metric label": "channel move click",
+    "re-entry": "exposed counted once per page instance"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$comment": "Product code: browser only (DOM lib, no Node types). Tests are checked by tsconfig.test.json.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"]
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/build"]
+}

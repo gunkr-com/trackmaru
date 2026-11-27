@@ -1,0 +1,770 @@
+{
+  "$comment": "Shared SDK + server sanitization table for constants.json privacy.sanitize (P-03, P-04, P-07). Expected values are written from the rule text. contracts/tests/r1.test.ts executes them against a test-only reference implementation; packages/sdk unit tests must run the sdk_* kinds and apps/api tests the server_* kinds.",
+  "cases": [
+    {
+      "id": "U01",
+      "kind": "sdk_url",
+      "tags": [
+        "partial_match"
+      ],
+      "note": "email rule matches inside the value (unanchored .test) → whole parameter dropped",
+      "input": {
+        "url": "https://a.example/p?utm_content=promo_a%40b.example_x&utm_source=x"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_source": "x"
+        }
+      }
+    },
+    {
+      "id": "U02",
+      "kind": "sdk_url",
+      "tags": [
+        "plus_as_space"
+      ],
+      "input": {
+        "url": "https://a.example/p?utm_campaign=spring+sale"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_campaign": "spring sale"
+        }
+      }
+    },
+    {
+      "id": "U03",
+      "kind": "sdk_url",
+      "tags": [
+        "plus_as_space",
+        "partial_match"
+      ],
+      "note": "'+' → space first, then decode: 'a b@c.example' contains an email",
+      "input": {
+        "url": "https://a.example/p?ref=a+b%40c.example"
+      },
+      "config": {
+        "query_allow": "ref"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {}
+      }
+    },
+    {
+      "id": "U04",
+      "kind": "sdk_url",
+      "tags": [
+        "decode_failure"
+      ],
+      "note": "malformed escape → that parameter dropped (not U+FFFD)",
+      "input": {
+        "url": "https://a.example/p?utm_source=%E0%A4%A&utm_medium=email"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_medium": "email"
+        }
+      }
+    },
+    {
+      "id": "U05",
+      "kind": "sdk_url",
+      "tags": [
+        "nested_encoding"
+      ],
+      "note": "decoded once = 'a%40b.example' still has %HH → dropped",
+      "input": {
+        "url": "https://a.example/p?utm_source=a%2540b.example&utm_medium=x"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_medium": "x"
+        }
+      }
+    },
+    {
+      "id": "U06",
+      "kind": "sdk_url",
+      "tags": [
+        "decode_once"
+      ],
+      "note": "decoded once = '100%' (no %HH left) → kept",
+      "input": {
+        "url": "https://a.example/p?utm_source=100%25"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_source": "100%"
+        }
+      }
+    },
+    {
+      "id": "U07",
+      "kind": "sdk_url",
+      "tags": [
+        "duplicate_key"
+      ],
+      "note": "first occurrence decides even when it is dropped",
+      "input": {
+        "url": "https://a.example/p?utm_source=a%40b.example&utm_source=x"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {}
+      }
+    },
+    {
+      "id": "U08",
+      "kind": "sdk_url",
+      "tags": [
+        "value_too_long"
+      ],
+      "note": "decoded length 102 > 100 dropped; exactly 100 kept",
+      "input": {
+        "url": "https://a.example/p?utm_content=ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+&utm_term=ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+ab+a"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_term": "ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab ab a"
+        }
+      }
+    },
+    {
+      "id": "U09",
+      "kind": "sdk_url",
+      "tags": [
+        "hash_route",
+        "hash_query_ignored"
+      ],
+      "input": {
+        "url": "https://a.example/#/reset/abc?email=a@b.example&utm_source=y"
+      },
+      "config": {
+        "hash_routing": true
+      },
+      "expect": {
+        "path": "/reset/abc",
+        "q": {}
+      }
+    },
+    {
+      "id": "U10",
+      "kind": "sdk_url",
+      "tags": [
+        "hash_route",
+        "hash_query_ignored"
+      ],
+      "note": "only location.search is a query source",
+      "input": {
+        "url": "https://a.example/?utm_source=z#/x?token=t&utm_source=y"
+      },
+      "config": {
+        "hash_routing": true
+      },
+      "expect": {
+        "path": "/x",
+        "q": {
+          "utm_source": "z"
+        }
+      }
+    },
+    {
+      "id": "U11",
+      "kind": "sdk_url",
+      "tags": [
+        "hash_route"
+      ],
+      "note": "route stops at the first '?', '&' or '='; pathname without trailing '/' is the prefix",
+      "input": {
+        "url": "https://a.example/app/#/cb/access_token=zzz"
+      },
+      "config": {
+        "hash_routing": true
+      },
+      "expect": {
+        "path": "/app/cb/access_token",
+        "q": {}
+      }
+    },
+    {
+      "id": "U12",
+      "kind": "sdk_url",
+      "tags": [
+        "hash_non_route"
+      ],
+      "input": {
+        "url": "https://a.example/docs/intro#top"
+      },
+      "config": {
+        "hash_routing": true
+      },
+      "expect": {
+        "path": "/docs/intro",
+        "q": {}
+      }
+    },
+    {
+      "id": "U13",
+      "kind": "sdk_url",
+      "tags": [
+        "hash_routing_off"
+      ],
+      "input": {
+        "url": "https://a.example/p#/x"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {}
+      }
+    },
+    {
+      "id": "U14",
+      "kind": "sdk_url",
+      "tags": [
+        "hash_route",
+        "path_email",
+        "path_num"
+      ],
+      "input": {
+        "url": "https://a.example/app/#/u/a@b.example/orders/123456789"
+      },
+      "config": {
+        "hash_routing": true
+      },
+      "expect": {
+        "path": "/app/u/[email]/orders/[num]",
+        "q": {}
+      }
+    },
+    {
+      "id": "U15",
+      "kind": "sdk_url",
+      "tags": [
+        "path_email",
+        "path_num"
+      ],
+      "note": "FX-07(i) browser input",
+      "input": {
+        "url": "https://site-one.example/u/jane.doe@example.com/orders/123456789012?email=a@example.com&utm_source=x&token=abc#access_token=zzz"
+      },
+      "expect": {
+        "path": "/u/[email]/orders/[num]",
+        "q": {
+          "utm_source": "x"
+        }
+      }
+    },
+    {
+      "id": "U16",
+      "kind": "sdk_url",
+      "tags": [
+        "path_id"
+      ],
+      "input": {
+        "url": "https://a.example/o/550e8400-e29b-41d4-a716-446655440000/edit"
+      },
+      "expect": {
+        "path": "/o/[id]/edit",
+        "q": {}
+      }
+    },
+    {
+      "id": "U17",
+      "kind": "sdk_url",
+      "tags": [
+        "path_token"
+      ],
+      "input": {
+        "url": "https://a.example/verify/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig"
+      },
+      "expect": {
+        "path": "/verify/[token]",
+        "q": {}
+      }
+    },
+    {
+      "id": "U18",
+      "kind": "sdk_url",
+      "tags": [
+        "path_token"
+      ],
+      "note": "32-char token-like segment",
+      "input": {
+        "url": "https://a.example/r/AbCdEfGhIjKlMnOpQrStUvWxYz012345"
+      },
+      "expect": {
+        "path": "/r/[token]",
+        "q": {}
+      }
+    },
+    {
+      "id": "U19",
+      "kind": "sdk_url",
+      "tags": [
+        "path_phone"
+      ],
+      "input": {
+        "url": "https://a.example/call/+1-604-555-0100"
+      },
+      "expect": {
+        "path": "/call/[phone]",
+        "q": {}
+      }
+    },
+    {
+      "id": "U20",
+      "kind": "sdk_url",
+      "tags": [
+        "over_mask"
+      ],
+      "note": "known over-masking: date-like text matches the phone rule",
+      "input": {
+        "url": "https://a.example/blog/2026-11-13-launch"
+      },
+      "expect": {
+        "path": "/blog/[phone]",
+        "q": {}
+      }
+    },
+    {
+      "id": "U21",
+      "kind": "sdk_url",
+      "tags": [
+        "decode_failure"
+      ],
+      "input": {
+        "url": "https://a.example/x/%E0%A4%A/y"
+      },
+      "expect": {
+        "path": "/x/[token]/y",
+        "q": {}
+      }
+    },
+    {
+      "id": "U22",
+      "kind": "sdk_url",
+      "tags": [
+        "nested_encoding"
+      ],
+      "input": {
+        "url": "https://a.example/u/jane%2540mail.example"
+      },
+      "expect": {
+        "path": "/u/[token]",
+        "q": {}
+      }
+    },
+    {
+      "id": "U23",
+      "kind": "sdk_url",
+      "tags": [
+        "decode_once"
+      ],
+      "note": "'+' is literal in paths",
+      "input": {
+        "url": "https://a.example/tag/c++"
+      },
+      "expect": {
+        "path": "/tag/c++",
+        "q": {}
+      }
+    },
+    {
+      "id": "U24",
+      "kind": "sdk_url",
+      "tags": [
+        "forbidden_query_allow_key"
+      ],
+      "input": {
+        "url": "https://a.example/p?name=Hong+Gildong&lang=ko&session_id=x"
+      },
+      "config": {
+        "query_allow": "name,lang,session_id"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "lang": "ko"
+        }
+      }
+    },
+    {
+      "id": "U25",
+      "kind": "sdk_url",
+      "tags": [
+        "max_keys"
+      ],
+      "input": {
+        "url": "https://a.example/p?utm_source=v&utm_medium=v&utm_campaign=v&utm_content=v&utm_term=v&a1=v&a2=v&a3=v&a4=v"
+      },
+      "config": {
+        "query_allow": "a1,a2,a3,a4"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_source": "v",
+          "utm_medium": "v",
+          "utm_campaign": "v",
+          "utm_content": "v",
+          "utm_term": "v",
+          "a1": "v",
+          "a2": "v",
+          "a3": "v"
+        }
+      }
+    },
+    {
+      "id": "U26",
+      "kind": "sdk_url",
+      "tags": [
+        "key_decoded"
+      ],
+      "input": {
+        "url": "https://a.example/p?utm%5Fsource=x"
+      },
+      "expect": {
+        "path": "/p",
+        "q": {
+          "utm_source": "x"
+        }
+      }
+    },
+    {
+      "id": "Q01",
+      "kind": "sdk_query_allow",
+      "tags": [
+        "forbidden_query_allow_key"
+      ],
+      "input": {
+        "attr": " lang , ref,Name,name,user_email,session_id,api_key,lang,page "
+      },
+      "expect": {
+        "query_allow": [
+          "lang",
+          "ref",
+          "page"
+        ]
+      }
+    },
+    {
+      "id": "A01",
+      "kind": "sdk_attrs",
+      "tags": [
+        "forbidden_attr_key"
+      ],
+      "note": "'code' is forbidden only as a query key, not as a custom attr key",
+      "input": {
+        "attrs": {
+          "plan": "basic",
+          "email": "a.b",
+          "user_email": "x",
+          "note": "call me",
+          "seats": 3,
+          "Plan": "x",
+          "annual": true,
+          "code": "abc",
+          "phone_number": "x"
+        }
+      },
+      "expect": {
+        "attrs": {
+          "plan": "basic",
+          "seats": 3,
+          "annual": true,
+          "code": "abc"
+        }
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "sdk_attrs",
+      "tags": [
+        "max_attrs"
+      ],
+      "note": "invalid keys do not count toward the 10",
+      "input": {
+        "attrs": {
+          "Bad": "x",
+          "k1": "v",
+          "k2": "v",
+          "k3": "v",
+          "k4": "v",
+          "k5": "v",
+          "k6": "v",
+          "k7": "v",
+          "k8": "v",
+          "k9": "v",
+          "k10": "v",
+          "k11": "v"
+        }
+      },
+      "expect": {
+        "attrs": {
+          "k1": "v",
+          "k2": "v",
+          "k3": "v",
+          "k4": "v",
+          "k5": "v",
+          "k6": "v",
+          "k7": "v",
+          "k8": "v",
+          "k9": "v",
+          "k10": "v"
+        }
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "sdk_attrs",
+      "tags": [
+        "slug_value"
+      ],
+      "input": {
+        "attrs": {
+          "order": "123456789",
+          "ref": "a12345678"
+        }
+      },
+      "expect": {
+        "attrs": {
+          "ref": "a12345678"
+        }
+      }
+    },
+    {
+      "id": "D01",
+      "kind": "sdk_dpath",
+      "tags": [
+        "dpath",
+        "path_num"
+      ],
+      "input": {
+        "href": "https://cdn.example/files/123456789/report.pdf?sig=abc"
+      },
+      "expect": {
+        "dpath": "/files/[num]/report.pdf"
+      }
+    },
+    {
+      "id": "D02",
+      "kind": "sdk_dpath",
+      "tags": [
+        "dpath",
+        "path_email"
+      ],
+      "input": {
+        "href": "https://a.example/d/jane%40x.example.pdf"
+      },
+      "expect": {
+        "dpath": "/d/[email]"
+      }
+    },
+    {
+      "id": "D03",
+      "kind": "sdk_dpath",
+      "tags": [
+        "dpath"
+      ],
+      "input": {
+        "href": "https://a.example/d/a.pdf#page=2"
+      },
+      "expect": {
+        "dpath": "/d/a.pdf"
+      }
+    },
+    {
+      "id": "P01",
+      "kind": "server_path",
+      "tags": [
+        "server_remask_raw_path",
+        "path_email",
+        "path_num"
+      ],
+      "note": "FX-07(i2): non-SDK caller sends a raw path",
+      "input": {
+        "path": "/u/jane.doe%40example.com/orders/123456789012"
+      },
+      "expect": {
+        "path": "/u/[email]/orders/[num]",
+        "masked": true
+      }
+    },
+    {
+      "id": "P02",
+      "kind": "server_path",
+      "tags": [
+        "idempotent"
+      ],
+      "input": {
+        "path": "/u/[email]/orders/[num]"
+      },
+      "expect": {
+        "path": "/u/[email]/orders/[num]",
+        "masked": false
+      }
+    },
+    {
+      "id": "P03",
+      "kind": "server_path",
+      "tags": [
+        "idempotent"
+      ],
+      "input": {
+        "path": "/pricing"
+      },
+      "expect": {
+        "path": "/pricing",
+        "masked": false
+      }
+    },
+    {
+      "id": "P04",
+      "kind": "server_path",
+      "tags": [
+        "nested_encoding",
+        "server_remask_raw_path"
+      ],
+      "input": {
+        "path": "/u/jane%2540mail.example"
+      },
+      "expect": {
+        "path": "/u/[token]",
+        "masked": true
+      }
+    },
+    {
+      "id": "P05",
+      "kind": "server_path",
+      "tags": [
+        "decode_once"
+      ],
+      "note": "unmasked segments keep their raw encoding",
+      "input": {
+        "path": "/a%20b/c"
+      },
+      "expect": {
+        "path": "/a%20b/c",
+        "masked": false
+      }
+    },
+    {
+      "id": "S01",
+      "kind": "server_q",
+      "tags": [
+        "server_allowlist"
+      ],
+      "note": "keys outside the site list are removed without counting as masking",
+      "input": {
+        "q": {
+          "utm_source": "x",
+          "lang": "ko"
+        }
+      },
+      "config": {
+        "site_query_allow": []
+      },
+      "expect": {
+        "q": {
+          "utm_source": "x"
+        },
+        "masked": false
+      }
+    },
+    {
+      "id": "S02",
+      "kind": "server_q",
+      "tags": [
+        "server_no_redecode",
+        "nested_encoding"
+      ],
+      "note": "never decoded again; %HH in a received value means nested encoding",
+      "input": {
+        "q": {
+          "utm_source": "a%40b.example"
+        }
+      },
+      "config": {
+        "site_query_allow": []
+      },
+      "expect": {
+        "q": {},
+        "masked": true
+      }
+    },
+    {
+      "id": "S03",
+      "kind": "server_q",
+      "tags": [
+        "server_no_redecode"
+      ],
+      "note": "'+' is not turned into a space on the server",
+      "input": {
+        "q": {
+          "utm_campaign": "spring+sale"
+        }
+      },
+      "config": {
+        "site_query_allow": []
+      },
+      "expect": {
+        "q": {
+          "utm_campaign": "spring+sale"
+        },
+        "masked": false
+      }
+    },
+    {
+      "id": "S04",
+      "kind": "server_q",
+      "tags": [
+        "partial_match"
+      ],
+      "input": {
+        "q": {
+          "utm_content": "promo_a@b.example_x",
+          "lang": "ko"
+        }
+      },
+      "config": {
+        "site_query_allow": [
+          "lang"
+        ]
+      },
+      "expect": {
+        "q": {
+          "lang": "ko"
+        },
+        "masked": true
+      }
+    },
+    {
+      "id": "S05",
+      "kind": "server_q",
+      "tags": [
+        "decode_once"
+      ],
+      "input": {
+        "q": {
+          "utm_term": "100%"
+        }
+      },
+      "config": {
+        "site_query_allow": []
+      },
+      "expect": {
+        "q": {
+          "utm_term": "100%"
+        },
+        "masked": false
+      }
+    }
+  ]
+}

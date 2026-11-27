@@ -1,0 +1,21 @@
+# Local development and test database. SQL is initialized through stdin by pnpm db:up.
+# Credentials below are local-dev-only placeholders, never used outside this compose file.
+name: trackmaru-dev
+services:
+  db:
+    image: postgres@sha256:b9f6b8ff03b62f3cfd9d9ba3fe56226a9991c79d3fb46fd46536263bf02be553 # 18.7 trixie, tzdata 2026f
+    environment:
+      POSTGRES_DB: trackmaru
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: trackmaru_dev_only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - trackmaru_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d trackmaru"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+volumes:
+  trackmaru_pg: {}

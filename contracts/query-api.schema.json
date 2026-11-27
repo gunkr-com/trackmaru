@@ -1,0 +1,1386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:trackmaru:contracts:v1:query-api.schema.json",
+  "title": "QueryApi",
+  "description": "Dashboard query API responses (same origin, session cookie). Metric definitions: metrics.md.",
+  "$defs": {
+    "QueryParams": {
+      "title": "QueryParams",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "to": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "compare": {
+          "type": "string",
+          "enum": [
+            "previous"
+          ]
+        },
+        "path_group": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 253
+        },
+        "device": {
+          "type": "string",
+          "enum": [
+            "desktop",
+            "mobile",
+            "tablet",
+            "other",
+            "unknown"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "top": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "interval": {
+          "type": "string",
+          "enum": [
+            "day",
+            "hour"
+          ],
+          "description": "hour only when to - from ≤ 6 days; otherwise 400."
+        }
+      },
+      "description": "Query-string parameters for every GET /api/v1/sites/{site_id}/... query endpoint. from/to are inclusive site-timezone dates; to - from ≤ 400 days. Filters are M2."
+    },
+    "QueryMeta": {
+      "title": "QueryMeta",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_id",
+        "from",
+        "to",
+        "tz",
+        "tzdata",
+        "generated_at",
+        "contract",
+        "metrics_version",
+        "stage",
+        "provisional",
+        "unavailable",
+        "exclusions",
+        "coverage",
+        "compare",
+        "filters"
+      ],
+      "properties": {
+        "site_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "from": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "to": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "tz": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/TimeZone"
+        },
+        "tzdata": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "tzdata version read from the database function trackmaru_tzdata_version() at startup; the literal 'unknown' when it cannot be verified. Never an unverified env claim."
+        },
+        "generated_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "contract": {
+          "const": 2
+        },
+        "metrics_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "metrics.md version this server applies (constants metrics_version). It is the processing definition and says nothing about how stored rows were collected."
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "M1",
+            "M2"
+          ],
+          "description": "Highest implemented field stage of this server."
+        },
+        "provisional": {
+          "type": "boolean",
+          "description": "true while now < end of `to` + MAX_SESSION: session-basis numbers may still change."
+        },
+        "unavailable": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "exclusions": {
+          "title": "QueryExclusions",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bot_events",
+            "internal_events"
+          ],
+          "properties": {
+            "bot_events": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "internal_events": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "coverage": {
+          "title": "QueryCoverage",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "engagement_coverage",
+            "seq_gap"
+          ],
+          "properties": {
+            "engagement_coverage": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableRatioPageInstance",
+              "$comment": "MET-10 over P"
+            },
+            "seq_gap": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableRatioSeqSlot",
+              "$comment": "MET-11 over P"
+            }
+          }
+        },
+        "compare": {
+          "anyOf": [
+            {
+              "title": "CompareRange",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+                },
+                "to": {
+                  "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filters": {
+          "title": "QueryFilters",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path_group",
+            "source",
+            "device"
+          ],
+          "properties": {
+            "path_group": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 253
+            },
+            "device": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 16
+            }
+          }
+        }
+      },
+      "description": "Common response meta. Fields not implemented at `stage` are null in data and listed in `unavailable` (dotted paths)."
+    },
+    "SessionBasis": {
+      "title": "SessionBasis",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessions",
+        "visitors",
+        "bounce",
+        "single_page",
+        "engaged",
+        "session_span_ms_median",
+        "session_active_ms_median",
+        "memory_id"
+      ],
+      "properties": {
+        "sessions": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "MET-01, cohort S (sessions starting in range)."
+        },
+        "visitors": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "MET-02, distinct anon in S."
+        },
+        "bounce": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSession",
+          "$comment": "MET-04"
+        },
+        "single_page": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSession",
+          "$comment": "MET-05"
+        },
+        "engaged": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableRatioSession",
+          "$comment": "MET-06 (M2)"
+        },
+        "session_span_ms_median": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableMs",
+          "$comment": "MET-07 over interactive events only."
+        },
+        "session_active_ms_median": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableMs",
+          "$comment": "MET-09 (M2)."
+        },
+        "memory_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableRatioVisitor",
+          "$comment": "visitors in S with idp=memory events / visitors in S (M2)"
+        }
+      }
+    },
+    "EventBasis": {
+      "title": "EventBasis",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pageviews"
+      ],
+      "properties": {
+        "pageviews": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "MET-03, set E (event time in range)."
+        }
+      }
+    },
+    "SeriesPoint": {
+      "title": "SeriesPoint",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "sessions",
+        "visitors",
+        "pageviews"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visitors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pageviews": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "sessions/visitors by session start date (S per day); pageviews by event date (E per day)."
+    },
+    "OverviewCompare": {
+      "title": "OverviewCompare",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "session_basis",
+        "event_basis"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "to": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "session_basis": {
+          "$ref": "#/$defs/SessionBasis"
+        },
+        "event_basis": {
+          "$ref": "#/$defs/EventBasis"
+        }
+      }
+    },
+    "OverviewData": {
+      "title": "OverviewData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_basis",
+        "event_basis",
+        "series",
+        "series_hourly",
+        "compare"
+      ],
+      "properties": {
+        "session_basis": {
+          "$ref": "#/$defs/SessionBasis"
+        },
+        "event_basis": {
+          "$ref": "#/$defs/EventBasis"
+        },
+        "series": {
+          "type": "array",
+          "maxItems": 401,
+          "items": {
+            "$ref": "#/$defs/SeriesPoint"
+          }
+        },
+        "compare": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OverviewCompare"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "M2. null when not requested or unavailable."
+        },
+        "series_hourly": {
+          "anyOf": [
+            {
+              "type": "array",
+              "maxItems": 175,
+              "items": {
+                "$ref": "#/$defs/HourlyPoint"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Present when interval=hour, else null."
+        }
+      }
+    },
+    "OverviewResponse": {
+      "title": "OverviewResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/OverviewData"
+        }
+      }
+    },
+    "ScrollBuckets": {
+      "title": "ScrollBuckets",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "b0_24",
+        "b25_49",
+        "b50_74",
+        "b75_99",
+        "b100",
+        "den"
+      ],
+      "properties": {
+        "b0_24": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b25_49": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b50_74": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b75_99": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b100": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Page instances in P whose selected snapshot (highest seq, then lowest event_id) was sent by an SDK build registered for the reported scroll sampling."
+        }
+      },
+      "description": "MET-16 for the reported scroll sampling cohort only (constants scroll_sampling.reported). Buckets are never summed across sampling ids. Independent of section exposure."
+    },
+    "PageRow": {
+      "title": "PageRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "group",
+        "pageviews",
+        "visitors",
+        "entries",
+        "exits",
+        "exit_rate",
+        "active_ms_median",
+        "visible_ms_median",
+        "scroll",
+        "scroll_sampling",
+        "scroll_excluded",
+        "engagement_coverage"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "pageviews": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "P: page instances of this path whose pageview is in range."
+        },
+        "visitors": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "P: distinct anon_id among those page instances."
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "S: sessions in S whose first pageview is this path (MET-12)."
+        },
+        "exits": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "S: sessions in S whose last pageview is this path. Equals exit_rate.num."
+        },
+        "exit_rate": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSession",
+          "$comment": "S: exits / sessions in S with ≥1 pageview of this path"
+        },
+        "active_ms_median": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableMs"
+        },
+        "visible_ms_median": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableMs"
+        },
+        "scroll": {
+          "$ref": "#/$defs/ScrollBuckets"
+        },
+        "scroll_sampling": {
+          "type": "integer",
+          "const": 2,
+          "description": "Scroll sampling id of the cohort counted in `scroll` (constants scroll_sampling.reported). 2 = initial sample plus scroll-event samples at least SCROLL_SAMPLE_MS apart."
+        },
+        "scroll_excluded": {
+          "title": "ScrollExcluded",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sampling_1",
+            "unknown"
+          ],
+          "properties": {
+            "sampling_1": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Selected snapshot sent by a build registered for scroll sampling 1 (every eligible scroll event)."
+            },
+            "unknown": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Selected snapshot sent by a build that is not registered."
+            }
+          },
+          "description": "P instances of this path that have a snapshot but are not counted in `scroll`. Instances without any snapshot are not here: they are engagement_coverage.den − num."
+        },
+        "engagement_coverage": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioPageInstance",
+          "$comment": "P: MET-10 for this path"
+        }
+      },
+      "description": "One normalized path (or group). Cohort per field is fixed: P-based (page instances whose pageview is in range): pageviews, visitors, active/visible medians, scroll, engagement_coverage. S-based (sessions starting in range): entries, exits, exit_rate. exits == exit_rate.num and exit_rate.den = sessions in S with ≥1 pageview of this path, so num ≤ den always holds. MET-16 cohort: scroll.den + scroll_excluded.sampling_1 + scroll_excluded.unknown = engagement_coverage.num. engagement_coverage (MET-10) and the time medians use every snapshot whatever the SDK build; engagement_coverage is not a sampling-2 coverage."
+    },
+    "PagesData": {
+      "title": "PagesData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "total_rows"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/PageRow"
+          }
+        },
+        "total_rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "PagesResponse": {
+      "title": "PagesResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/PagesData"
+        }
+      }
+    },
+    "SectionGoalRow": {
+      "title": "SectionGoalRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal_id",
+        "name",
+        "conversion",
+        "click_without_exposure"
+      ],
+      "properties": {
+        "goal_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "conversion": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSectionExposed",
+          "$comment": "MET-20 over P"
+        },
+        "click_without_exposure": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "SectionRow": {
+      "title": "SectionRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "inventory",
+        "seen",
+        "exposed",
+        "glimpsed_of_seen",
+        "vis_ms_median",
+        "act_ms_median",
+        "clicks",
+        "goals"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "inventory": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "MET-13."
+        },
+        "seen": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSectionInventory"
+        },
+        "exposed": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSectionInventory"
+        },
+        "glimpsed_of_seen": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSectionSeen"
+        },
+        "vis_ms_median": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableMs"
+        },
+        "act_ms_median": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/NullableMs"
+        },
+        "clicks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "goals": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/SectionGoalRow"
+          }
+        }
+      }
+    },
+    "SectionsData": {
+      "title": "SectionsData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "marking_present",
+        "sections"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "marking_present": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/SectionRow"
+          }
+        }
+      }
+    },
+    "SectionsResponse": {
+      "title": "SectionsResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/SectionsData"
+        }
+      }
+    },
+    "TransitionItem": {
+      "title": "TransitionItem",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "count"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "TransitionsData": {
+      "title": "TransitionsData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "entries",
+        "exits",
+        "previous",
+        "next"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "previous": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/TransitionItem"
+          }
+        },
+        "next": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/TransitionItem"
+          }
+        }
+      },
+      "description": "Counts of adjacent pageview pairs inside sessions of S. entries/exits = session start/end at this path."
+    },
+    "TransitionsResponse": {
+      "title": "TransitionsResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/TransitionsData"
+        }
+      }
+    },
+    "ReferrerRow": {
+      "title": "ReferrerRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "sessions",
+        "visitors"
+      ],
+      "properties": {
+        "host": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Host"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null = direct / none."
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visitors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "UtmRow": {
+      "title": "UtmRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "medium",
+        "campaign",
+        "sessions"
+      ],
+      "properties": {
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "medium": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "campaign": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "SourcesData": {
+      "title": "SourcesData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "referrers",
+        "utm"
+      ],
+      "properties": {
+        "referrers": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/ReferrerRow"
+          }
+        },
+        "utm": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/UtmRow"
+          }
+        }
+      },
+      "description": "Attributed to the entry pageview of each session in S."
+    },
+    "SourcesResponse": {
+      "title": "SourcesResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/SourcesData"
+        }
+      }
+    },
+    "CountRow": {
+      "title": "CountRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "sessions"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "DevicesData": {
+      "title": "DevicesData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device_type",
+        "browser",
+        "os",
+        "viewport"
+      ],
+      "properties": {
+        "device_type": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/CountRow"
+          }
+        },
+        "browser": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/CountRow"
+          }
+        },
+        "os": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/CountRow"
+          }
+        },
+        "viewport": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/CountRow"
+          }
+        }
+      },
+      "description": "Attributed to the entry pageview of each session in S. Values come from server UA reduction and SDK vw bucket."
+    },
+    "DevicesResponse": {
+      "title": "DevicesResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/DevicesData"
+        }
+      }
+    },
+    "GoalKind": {
+      "title": "GoalKind",
+      "type": "string",
+      "enum": [
+        "intent",
+        "channel_move",
+        "completion",
+        "content"
+      ]
+    },
+    "GoalPathRow": {
+      "title": "GoalPathRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "conversion"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "conversion": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSession",
+          "$comment": "S-based (MET-18 by entry page, MET-21 by visited page)"
+        }
+      }
+    },
+    "GoalSectionRow": {
+      "title": "GoalSectionRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "section",
+        "conversion"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "section": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "conversion": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSectionExposed",
+          "$comment": "MET-20 over P"
+        }
+      }
+    },
+    "GoalSummary": {
+      "title": "GoalSummary",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goal_id",
+        "name",
+        "kind",
+        "events",
+        "sessions",
+        "visitors",
+        "by_section",
+        "by_entry_page",
+        "by_visited_page"
+      ],
+      "properties": {
+        "goal_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "kind": {
+          "$ref": "#/$defs/GoalKind"
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "MET-17, set E. Count only, never a numerator."
+        },
+        "sessions": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSession",
+          "$comment": "MET-18"
+        },
+        "visitors": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioVisitor",
+          "$comment": "MET-19"
+        },
+        "by_section": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/GoalSectionRow"
+          }
+        },
+        "by_entry_page": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/GoalPathRow"
+          }
+        },
+        "by_visited_page": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/GoalPathRow"
+          },
+          "description": "MET-21. Association, not causation."
+        }
+      }
+    },
+    "GoalMetricsData": {
+      "title": "GoalMetricsData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goals"
+      ],
+      "properties": {
+        "goals": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/GoalSummary"
+          }
+        }
+      }
+    },
+    "GoalMetricsResponse": {
+      "title": "GoalMetricsResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/GoalMetricsData"
+        }
+      }
+    },
+    "RejectionCounts": {
+      "title": "RejectionCounts",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unknown_field",
+        "missing_field",
+        "invalid_value",
+        "malformed_batch",
+        "too_large",
+        "origin_denied",
+        "rate_limited",
+        "quota_exceeded"
+      ],
+      "properties": {
+        "unknown_field": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_field": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_value": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "malformed_batch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "too_large": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin_denied": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_limited": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quota_exceeded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "DataQualityData": {
+      "title": "DataQualityData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rejected",
+        "bot_events",
+        "internal_events",
+        "suspicious_events",
+        "orphan_events",
+        "masked_path_events",
+        "prop_unregistered",
+        "prop_invalid",
+        "click_without_exposure",
+        "engagement_coverage",
+        "seq_gap",
+        "memory_id",
+        "clock_adjusted"
+      ],
+      "properties": {
+        "rejected": {
+          "$ref": "#/$defs/RejectionCounts"
+        },
+        "bot_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "internal_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "suspicious_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orphan_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "masked_path_events": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "E: events whose path was masked or whose query parameter was dropped by value_drop_rules."
+        },
+        "prop_unregistered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prop_invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "click_without_exposure": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "engagement_coverage": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioPageInstance"
+        },
+        "seq_gap": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioSeqSlot"
+        },
+        "memory_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioVisitor"
+        },
+        "clock_adjusted": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/RatioEvent",
+          "$comment": "E: clock_adjusted events / events in range"
+        }
+      }
+    },
+    "DataQualityResponse": {
+      "title": "DataQualityResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/DataQualityData"
+        }
+      }
+    },
+    "Annotation": {
+      "title": "Annotation",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotation_id",
+        "at",
+        "kind",
+        "text",
+        "created_by"
+      ],
+      "properties": {
+        "annotation_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "definition_change",
+            "config_change"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "created_by": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null for automatic annotations."
+        }
+      }
+    },
+    "AnnotationsData": {
+      "title": "AnnotationsData",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotations"
+      ],
+      "properties": {
+        "annotations": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/Annotation"
+          }
+        }
+      }
+    },
+    "AnnotationsResponse": {
+      "title": "AnnotationsResponse",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meta",
+        "data"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/QueryMeta"
+        },
+        "data": {
+          "$ref": "#/$defs/AnnotationsData"
+        }
+      }
+    },
+    "HourlyPoint": {
+      "title": "HourlyPoint",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "label",
+        "sessions",
+        "visitors",
+        "pageviews"
+      ],
+      "description": "One local hour computed by the database. DST days have 23 or 25 points; label always carries the UTC offset.",
+      "properties": {
+        "start": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:00 [+-][0-9]{2}:[0-9]{2}$"
+        },
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visitors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pageviews": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

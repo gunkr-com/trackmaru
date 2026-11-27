@@ -1,0 +1,54 @@
+{
+  "id": "FX-14",
+  "title": "Huge and resizing section geometry (fake clock)",
+  "kind": "browser",
+  "stage": "M2",
+  "plan_ref": "claude-plan-v2.md §7 FX-14",
+  "scenario": [
+    "viewport 800px, section 'huge' 10000px, page visible+focused+active throughout.",
+    "0–1000ms: section below viewport (no overlap).",
+    "1000–2000ms: 200px visible (25% viewport, ratio 0.02).",
+    "2000–5000ms: 600px visible (75% viewport, ratio 0.06).",
+    "5000ms: section height shrinks to 400px, fully visible (ratio 1.0, 50% viewport).",
+    "5000–6000ms: hold, then section leaves the viewport at 6000ms.",
+    "Repeat step 3 after resizing viewport to 1600px: 600px = 37.5% → not met.",
+    "Boundary table at 800px viewport, each held 1500ms: 3500px/800px, 3500px/380px, 3500px/400px, 1200px/400px, 1200px/390px."
+  ],
+  "expected": {
+    "huge": {
+      "seen": true,
+      "max_run_ms": 4000,
+      "vis_ms": 4000,
+      "exposed": true
+    },
+    "resized 1600px step 3": "not met",
+    "boundary": [
+      {
+        "h": 3500,
+        "visible": 800,
+        "met": true
+      },
+      {
+        "h": 3500,
+        "visible": 380,
+        "met": false
+      },
+      {
+        "h": 3500,
+        "visible": 400,
+        "met": true
+      },
+      {
+        "h": 1200,
+        "visible": 400,
+        "met": true
+      },
+      {
+        "h": 1200,
+        "visible": 390,
+        "met": false
+      }
+    ],
+    "regression": "fixed IntersectionObserver thresholds [0,.25,.5,.75,1] would miss step 3"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "X",
+  "timezone": "UTC",
+  "origins": [
+    "https://a.example/path"
+  ]
+}

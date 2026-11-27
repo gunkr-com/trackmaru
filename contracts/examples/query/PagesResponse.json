@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "site_id": "00000000-0000-4000-8000-000000000100",
+    "from": "2026-11-20",
+    "to": "2026-11-20",
+    "tz": "America/Los_Angeles",
+    "tzdata": "2026f",
+    "generated_at": "2026-11-23T00:00:00Z",
+    "contract": 2,
+    "metrics_version": 2,
+    "stage": "M2",
+    "provisional": false,
+    "unavailable": [],
+    "exclusions": {
+      "bot_events": 1,
+      "internal_events": 0
+    },
+    "coverage": {
+      "engagement_coverage": {
+        "num": 4,
+        "den": 4,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 1.0
+      },
+      "seq_gap": {
+        "num": 0,
+        "den": 10,
+        "den_type": "seq_slot",
+        "low_sample": true,
+        "rate": 0.0
+      }
+    },
+    "compare": null,
+    "filters": {
+      "path_group": null,
+      "source": null,
+      "device": null
+    }
+  },
+  "data": {
+    "total_rows": 2,
+    "rows": [
+      {
+        "path": "/",
+        "group": null,
+        "pageviews": 3,
+        "visitors": 2,
+        "entries": 3,
+        "exits": 2,
+        "exit_rate": {
+          "num": 2,
+          "den": 3,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": 0.6666666666666666
+        },
+        "active_ms_median": 12000,
+        "visible_ms_median": 31000,
+        "scroll": {
+          "b0_24": 0,
+          "b25_49": 1,
+          "b50_74": 1,
+          "b75_99": 0,
+          "b100": 1,
+          "den": 3
+        },
+        "scroll_sampling": 2,
+        "scroll_excluded": {
+          "sampling_1": 0,
+          "unknown": 0
+        },
+        "engagement_coverage": {
+          "num": 3,
+          "den": 3,
+          "den_type": "page_instance",
+          "low_sample": true,
+          "rate": 1.0
+        }
+      },
+      {
+        "path": "/projects",
+        "group": "projects",
+        "pageviews": 1,
+        "visitors": 1,
+        "entries": 0,
+        "exits": 1,
+        "exit_rate": {
+          "num": 1,
+          "den": 1,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": 1.0
+        },
+        "active_ms_median": 60000,
+        "visible_ms_median": 90000,
+        "scroll": {
+          "b0_24": 0,
+          "b25_49": 0,
+          "b50_74": 0,
+          "b75_99": 0,
+          "b100": 1,
+          "den": 1
+        },
+        "scroll_sampling": 2,
+        "scroll_excluded": {
+          "sampling_1": 0,
+          "unknown": 0
+        },
+        "engagement_coverage": {
+          "num": 1,
+          "den": 1,
+          "den_type": "page_instance",
+          "low_sample": true,
+          "rate": 1.0
+        }
+      }
+    ]
+  }
+}

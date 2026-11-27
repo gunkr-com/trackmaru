@@ -1,0 +1,8 @@
+{
+  "settings": {
+    "respect_signals": false,
+    "query_allow": [
+      "ref"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$comment": "Typechecks contracts/generated/*.ts.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "skipLibCheck": false
+  },
+  "include": [
+    "contracts/generated/*.ts"
+  ]
+}

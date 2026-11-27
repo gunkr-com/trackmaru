@@ -1,0 +1,83 @@
+{
+  "id": "FX-12",
+  "title": "Authorization and session",
+  "kind": "api",
+  "stage": "M1",
+  "plan_ref": "claude-plan-v2.md §7 FX-12",
+  "scenario": [
+    "viewer of S1 calls every query endpoint and every owner-only admin route.",
+    "user with no membership calls S1 endpoints.",
+    "logout then reuse the old cookie.",
+    "POST without X-CSRF-Token; POST with a foreign Origin.",
+    "Pre-session: POST setup, login, accept-invite with same Origin + application/json and no X-CSRF-Token; then with Origin missing, Origin null, a foreign Origin; then with Content-Type text/plain, application/x-www-form-urlencoded and no Content-Type.",
+    "Login while sending an existing valid tm_session cookie; then reuse that old cookie.",
+    "Authenticated: POST logout without X-CSRF-Token; PATCH site with valid token + Origin but Content-Type text/plain."
+  ],
+  "expected": {
+    "viewer query": 200,
+    "viewer owner-only": {
+      "status": 403,
+      "error": "forbidden"
+    },
+    "non-member any S1 route": {
+      "status": 404,
+      "error": "not_found"
+    },
+    "nonexistent site": {
+      "status": 404,
+      "error": "not_found"
+    },
+    "after logout": {
+      "status": 401,
+      "error": "unauthenticated"
+    },
+    "missing csrf": {
+      "status": 403,
+      "error": "csrf"
+    },
+    "rotated key": "old key → 403 key_or_origin",
+    "pre-session POST (setup, login, accept-invite)": {
+      "same Origin + application/json + no X-CSRF-Token": "success (201 setup, 200 login, 200 accept-invite)",
+      "Origin missing": {
+        "status": 403,
+        "error": "csrf"
+      },
+      "Origin 'null'": {
+        "status": 403,
+        "error": "csrf"
+      },
+      "foreign Origin": {
+        "status": 403,
+        "error": "csrf"
+      },
+      "Content-Type text/plain": {
+        "status": 400,
+        "error": "validation_failed"
+      },
+      "Content-Type application/x-www-form-urlencoded": {
+        "status": 400,
+        "error": "validation_failed"
+      },
+      "Content-Type missing": {
+        "status": 400,
+        "error": "validation_failed"
+      },
+      "check order": "Origin (403 csrf) before Content-Type (400) before body schema (400)",
+      "existing tm_session cookie on success": "new session id and new csrf_token; old session → 401 unauthenticated"
+    },
+    "authenticated non-GET": {
+      "missing X-CSRF-Token": {
+        "status": 403,
+        "error": "csrf"
+      },
+      "logout without X-CSRF-Token": {
+        "status": 403,
+        "error": "csrf"
+      },
+      "body with Content-Type text/plain (valid token + Origin)": {
+        "status": 400,
+        "error": "validation_failed"
+      }
+    }
+  }
+}

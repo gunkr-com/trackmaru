@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYN-C Catalog</title>
+<link rel="stylesheet" href="/style.css">
+<!-- TM_SNIPPET -->
+<script src="/cmp.js"></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<nav id="top"><a id="nav-home" href="#/">Home</a> <a id="nav-catalog" href="#/catalog">Catalog</a> <a id="nav-orders" href="#/u/jane.doe@syn-c.example/orders/123456789012?token=SENTINEL_TOKEN">My orders</a> <a id="nav-top" href="#top">Top</a></nav>
+<div id="cmp"><button id="cmp-accept">Accept analytics</button> <button id="cmp-decline">Decline</button></div>
+<syn-view id="view"></syn-view>
+<syn-card id="catalog-card" data-tm-section="catalog"><syn-chat-button id="chat-button" data-tm-click="chat_widget"></syn-chat-button></syn-card>
+<div id="feed" class="feed"><div class="feed-inner">Nested scroll container (not measured by the SDK)</div></div>
+<iframe id="widget" class="widget" src="%%FRAME_ORIGIN%%/frame/" title="Synthetic third-party widget"></iframe>
+<div class="filler"></div>
+</body>
+</html>

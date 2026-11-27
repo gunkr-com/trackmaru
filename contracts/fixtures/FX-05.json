@@ -1,0 +1,88 @@
+{
+  "id": "FX-05",
+  "title": "Consent gating",
+  "kind": "browser",
+  "stage": "M1",
+  "plan_ref": "claude-plan-v2.md §7 FX-05",
+  "scenario": [
+    "Snippet with data-key=<active key of S1> and data-storage-id=<S1 site_id>.",
+    "t=0 load with consent pending; scroll 50%; click a link.",
+    "t=10s consent('granted').",
+    "t=20s consent('denied'); click again.",
+    "Separate runs: GPC=true with respect_signals=true (default) and with respect_signals=false.",
+    "Separate run: navigator.doNotTrack = '1' with respect_signals=true; and doNotTrack = 'unspecified' (signal off).",
+    "Run the grant step also with page Referrer-Policy unsafe-url and with a query string containing utm_source and email=a@example.com; assert no request to the analytics origin carries a Referer header.",
+    "Pre-seed localStorage with tm_<other storage id>_anon for a second site on the same origin; after consent('denied') it must still exist.",
+    "Key rotation run: grant with key A (anon stored), then reload with a new data-key B and the same data-storage-id, grant again.",
+    "Separate runs with data-storage-id missing and with an invalid value (not a lowercase UUID), and an npm ESM init without storageId (must not raise into the page).",
+    "id command: call trackmaru('id', cb) in each consent state, and once with localStorage blocked after grant."
+  ],
+  "expected": {
+    "before consent": {
+      "network requests to analytics origin (script, collect, config)": 0,
+      "storage written by this SDK (tm_<this storage id>_* in localStorage; any cookie, sessionStorage or IndexedDB entry)": 0
+    },
+    "at grant": {
+      "sdk script requests": 1,
+      "pageviews": 1,
+      "pageview ts": "t=10s",
+      "pre-consent click sent": 0,
+      "active time starts": "t=10s",
+      "sdk script request Referer header": "absent (script element referrerPolicy no-referrer)"
+    },
+    "after deny": {
+      "tm_<this storage id>_* storage keys": 0,
+      "queued events": 0,
+      "requests": 0
+    },
+    "GPC + respect_signals=true": {
+      "requests after grant": 0,
+      "state": "blocked_by_signal",
+      "sdk script requests": 0
+    },
+    "GPC + respect_signals=false": {
+      "requests after grant": "> 0"
+    },
+    "DNT=1 + respect_signals=true": {
+      "requests after grant": 0,
+      "state": "blocked_by_signal",
+      "sdk script requests": 0
+    },
+    "DNT unspecified + respect_signals=true": {
+      "requests after grant": "> 0"
+    },
+    "collect requests": {
+      "api": "fetch keepalive mode cors credentials omit",
+      "Referer header": "absent",
+      "Origin": "page origin (never null)",
+      "sendBeacon calls": 0
+    },
+    "stub gate": {
+      "window.trackmaru.load": "undefined (no public loader)",
+      "denied clears": "only tm_<this storage id>_* ; another site's tm_<other storage id>_* keys on the same origin remain"
+    },
+    "key rotation (new data-key, same data-storage-id)": {
+      "tm_<storage id>_anon": "unchanged (same visitor id before and after rotation)",
+      "storage namespaces created": 1,
+      "collect k": "new key B"
+    },
+    "missing or invalid data-storage-id": {
+      "network requests": 0,
+      "tm_ storage keys": 0,
+      "ESM init": "returns a disabled no-op instance (no throw); console error only with debug",
+      "exceptions reaching the host page": 0
+    },
+    "collect body": {
+      "storage id present in any field": false,
+      "site_id field": "absent"
+    },
+    "id command": {
+      "pending": null,
+      "denied": null,
+      "blocked_by_signal": null,
+      "granted, storage available": "persistent anon id",
+      "granted, storage blocked": "memory anon id (idp memory; valid for a deletion request only while the page lives)"
+    }
+  },
+  "stage_notes": "respect_signals reaches the SDK only via the snippet attribute data-respect-signals (no remote config fetch before consent). See sdk-api.md. The script request Referer assertion (at grant) has no prior measurement (V-03 measured fetch only, privacy P-10): it is first verified here in M1-03. If an engine sends a Referer for the no-referrer script element, the fallback is to support only install mode (2) same-origin stub copy and npm ESM for that release, and record the engine as a tracked limitation; it is never reported as PASS."
+}

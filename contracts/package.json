@@ -1,0 +1,27 @@
+{
+  "name": "@trackmaru/contracts",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "description": "SDK ↔ ingest API ↔ dashboard contracts. JSON Schema is canonical; generated/*.ts is derived (do not edit). Owner: architect.",
+  "exports": {
+    ".": "./generated/index.ts",
+    "./events": "./generated/events.ts",
+    "./ingest": "./generated/ingest.ts",
+    "./query": "./generated/query.ts",
+    "./admin": "./generated/admin.ts",
+    "./export": "./generated/export.ts",
+    "./constants": "./generated/constants.ts",
+    "./fixtures": "./generated/fixtures.ts",
+    "./schemas/*": "./*",
+    "./fixtures/*": "./fixtures/*",
+    "./examples/*": "./examples/*",
+    "./cases/*": "./cases/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["*.schema.json", "constants.json", "generated", "fixtures", "cases", "examples", "*.md", "VERSION"],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "test": "vitest run"
+  }
+}

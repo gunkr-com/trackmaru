@@ -1,0 +1,13 @@
+{
+  "user": {
+    "user_id": "00000000-0000-4000-8000-000000000400",
+    "login": "owner.one"
+  },
+  "csrf_token": "ccccccccccccccccccccccccccccccccccccccccccc",
+  "memberships": [
+    {
+      "site_id": "00000000-0000-4000-8000-000000000100",
+      "role": "owner"
+    }
+  ]
+}

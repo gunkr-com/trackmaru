@@ -1,0 +1,9 @@
+{
+  "name": "Projects visit",
+  "kind": "content",
+  "rule": {
+    "type": "pageview_path",
+    "match": "prefix",
+    "value": "/projects"
+  }
+}

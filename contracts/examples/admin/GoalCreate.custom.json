@@ -1,0 +1,11 @@
+{
+  "name": "Plan basic",
+  "kind": "intent",
+  "rule": {
+    "type": "custom",
+    "name": "plan_selected",
+    "attrs": {
+      "plan": "basic"
+    }
+  }
+}

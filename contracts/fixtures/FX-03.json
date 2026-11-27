@@ -1,0 +1,34 @@
+{
+  "id": "FX-03",
+  "title": "Multi-tab active time and idle (fake clock)",
+  "kind": "browser",
+  "stage": "M2",
+  "plan_ref": "claude-plan-v2.md §7 FX-03",
+  "scenario": [
+    "Tab X '/': t=0 load (visible, focused); input at t=0s and 20s; t=40s focus moves to tab Y (X stays visible); t=60s X hidden.",
+    "Tab Y '/about': t=40s pageview (focused); input at 40s and 45s; t=100s hidden.",
+    "Tab Z: input only at t=0; visible and focused for 100s."
+  ],
+  "expected": {
+    "X": {
+      "active_ms": 40000,
+      "visible_ms": 60000
+    },
+    "Y": {
+      "active_ms": 35000,
+      "visible_ms": 60000
+    },
+    "same sess": true,
+    "pageviews": 2,
+    "distinct page ids": 2,
+    "session active sum ms": 75000,
+    "wall clock ms": 100000,
+    "tolerance_ms": 1000,
+    "Z": {
+      "active_ms": 30000,
+      "visible_ms": 100000
+    },
+    "duplicate resend of the same engagement id": "counted once (22s/44s doubling → FAIL)"
+  },
+  "stage_notes": "If focus exclusivity fails in any engine, report it: MET-09 would need a contract change (assumptions-v2 §8-1)."
+}

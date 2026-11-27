@@ -1,0 +1,518 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:trackmaru:contracts:v1:export.schema.json",
+  "title": "Export",
+  "$defs": {
+    "ExportHeader": {
+      "title": "ExportHeader",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "format_version",
+        "contract",
+        "metrics_version",
+        "site_id",
+        "tz",
+        "exported_at",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "trackmaru-events",
+            "trackmaru-config"
+          ]
+        },
+        "format_version": {
+          "const": 1
+        },
+        "contract": {
+          "const": 2,
+          "description": "Contract major of the exporting server. Not the major a row was received with (ExportEventRow.contract_version)."
+        },
+        "metrics_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "metrics.md version the exporting server applies. It does not describe how any row was collected: the scroll sampling of an engagement row is given by that row's sdk_version (constants scroll_sampling.by_sdk_version)."
+        },
+        "site_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Uuid"
+        },
+        "tz": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/TimeZone"
+        },
+        "exported_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "First line of an events JSONL export; `header` of a config export."
+    },
+    "ExportEventRow": {
+      "title": "ExportEventRow",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "type",
+        "occurred_at",
+        "received_at",
+        "anon_id",
+        "id_persistence",
+        "session_id",
+        "page_id",
+        "seq",
+        "path",
+        "query",
+        "referrer_host",
+        "nav",
+        "vw",
+        "browser",
+        "browser_major",
+        "os",
+        "device_type",
+        "is_bot",
+        "bot_reason",
+        "is_internal",
+        "flags",
+        "sdk_version",
+        "contract_version",
+        "props"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "pageview",
+            "engagement",
+            "click",
+            "form",
+            "custom"
+          ]
+        },
+        "occurred_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "received_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DateTime"
+        },
+        "anon_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "id_persistence": {
+          "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/IdPersistence"
+        },
+        "session_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "page_id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "query": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]{1,32}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "referrer_host": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Host"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nav": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 16
+        },
+        "vw": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4
+        },
+        "browser": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "browser_major": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "os": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "device_type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 16
+        },
+        "is_bot": {
+          "type": "boolean"
+        },
+        "bot_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 32
+        },
+        "is_internal": {
+          "type": "boolean"
+        },
+        "flags": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z_]{1,32}$"
+          }
+        },
+        "sdk_version": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Client-claimed SDK build (IngestBatch.sdk) of the batch that carried this event, stored as received. MET-16 scroll sampling is classified from this value by exact match; a version that is not registered is unknown."
+        },
+        "contract_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Envelope major (IngestBatch.v) this event was received with, stored as received. Never rewritten to the server's current major."
+        },
+        "props": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/PageviewProps"
+            },
+            {
+              "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/EngagementProps"
+            },
+            {
+              "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/ClickProps"
+            },
+            {
+              "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/FormProps"
+            },
+            {
+              "$ref": "#/$defs/StoredCustomProps"
+            }
+          ],
+          "$comment": "Sanitized stored props; the allOf below binds the variant to `type`."
+        }
+      },
+      "description": "Every following JSONL line: stored columns as-is. No peer address, no raw user-agent, no raw URL exist to export. Deleted visitors/sites are absent.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pageview"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/PageviewProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "engagement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/EngagementProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "click"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/ClickProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "form"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "urn:trackmaru:contracts:v1:events.schema.json#/$defs/FormProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "custom"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/$defs/StoredCustomProps"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ConfigExport": {
+      "title": "ConfigExport",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "site",
+        "goals",
+        "path_rules",
+        "internal_ranges",
+        "custom_prop_keys",
+        "annotations"
+      ],
+      "properties": {
+        "header": {
+          "$ref": "#/$defs/ExportHeader"
+        },
+        "site": {
+          "$ref": "urn:trackmaru:contracts:v1:admin-api.schema.json#/$defs/SiteDetail"
+        },
+        "goals": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:admin-api.schema.json#/$defs/Goal"
+          }
+        },
+        "path_rules": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:admin-api.schema.json#/$defs/PathRule"
+          }
+        },
+        "internal_ranges": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Cidr"
+          }
+        },
+        "custom_prop_keys": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:admin-api.schema.json#/$defs/CustomPropKey"
+          }
+        },
+        "annotations": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "urn:trackmaru:contracts:v1:query-api.schema.json#/$defs/Annotation"
+          }
+        }
+      },
+      "description": "Site configuration export. Public keys are included as identifiers (not secrets). Members are not exported."
+    },
+    "ExportRequest": {
+      "title": "ExportRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "events",
+            "config",
+            "query_csv"
+          ]
+        },
+        "endpoint": {
+          "type": "string",
+          "enum": [
+            "overview",
+            "pages",
+            "sections",
+            "transitions",
+            "sources",
+            "devices",
+            "goal-metrics",
+            "data-quality"
+          ]
+        },
+        "from": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "to": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/LocalDate"
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath",
+          "description": "Normalized page path for kind query_csv with endpoint sections|transitions (r1d). Required there, forbidden otherwise."
+        }
+      },
+      "if": {
+        "required": [
+          "kind",
+          "endpoint"
+        ],
+        "properties": {
+          "kind": {
+            "const": "query_csv"
+          },
+          "endpoint": {
+            "enum": [
+              "sections",
+              "transitions"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "path": true
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "else": {
+        "not": {
+          "properties": {
+            "path": true
+          },
+          "required": [
+            "path"
+          ]
+        }
+      },
+      "description": "GET /api/v1/sites/{id}/export query params (owner, M3). query_csv requires endpoint+from+to; events requires from+to. path (SitePath) is required when kind is query_csv and endpoint is sections or transitions, and forbidden otherwise (r1d)."
+    },
+    "StoredCustomProps": {
+      "title": "StoredCustomProps",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "interactive",
+        "attrs"
+      ],
+      "description": "Custom props AFTER server sanitization: only registered keys with values valid for their registered type.",
+      "properties": {
+        "name": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "interactive": {
+          "type": "boolean"
+        },
+        "attrs": {
+          "type": "object",
+          "maxProperties": 10,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]{1,32}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

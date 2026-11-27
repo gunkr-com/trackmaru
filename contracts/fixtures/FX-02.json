@@ -1,0 +1,387 @@
+{
+  "id": "FX-02",
+  "title": "Timezone, midnight, DST, cross-midnight conversion, lookback, den=0",
+  "kind": "api",
+  "stage": "M1",
+  "plan_ref": "claude-plan-v2.md §7 FX-02",
+  "now": "2026-11-25T00:00:00Z",
+  "sites": [
+    {
+      "alias": "S2",
+      "tz": "America/Los_Angeles",
+      "origins": [
+        "https://site-one.example"
+      ],
+      "goals": [
+        {
+          "alias": "G_soc",
+          "name": "Social channel move",
+          "kind": "channel_move",
+          "rule": {
+            "type": "click",
+            "kind": "outbound",
+            "host": "social.example"
+          }
+        }
+      ]
+    },
+    {
+      "alias": "S3",
+      "tz": "UTC",
+      "origins": [
+        "https://site-one.example"
+      ]
+    },
+    {
+      "alias": "S4",
+      "tz": "Asia/Seoul",
+      "origins": [
+        "https://site-one.example"
+      ]
+    }
+  ],
+  "batches": [
+    {
+      "delivery": {
+        "sent_at": 1795247400000,
+        "received_at": 1795247400000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S2",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000201",
+          "type": "pageview",
+          "ts": 1795247400000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000041",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795248600000,
+        "received_at": 1795248600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S2",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000202",
+          "type": "pageview",
+          "ts": 1795248600000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000042",
+          "seq": 1,
+          "path": "/a",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "spa",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795248720000,
+        "received_at": 1795248720000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S2",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000203",
+          "type": "click",
+          "ts": 1795248720000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000042",
+          "seq": 2,
+          "path": "/a",
+          "props": {
+            "kind": "outbound",
+            "host": "social.example"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795247400000,
+        "received_at": 1795247400000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S3",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000201",
+          "type": "pageview",
+          "ts": 1795247400000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000041",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795248600000,
+        "received_at": 1795248600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S3",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000202",
+          "type": "pageview",
+          "ts": 1795248600000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000042",
+          "seq": 1,
+          "path": "/a",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "spa",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795247400000,
+        "received_at": 1795247400000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S4",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000201",
+          "type": "pageview",
+          "ts": 1795247400000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000041",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1795248600000,
+        "received_at": 1795248600000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S4",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000202",
+          "type": "pageview",
+          "ts": 1795248600000,
+          "anon": "00000000-0000-4000-8000-000000000014",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000024",
+          "page": "00000000-0000-4000-8000-000000000042",
+          "seq": 1,
+          "path": "/a",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "spa",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1793521800000,
+        "received_at": 1793521800000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S2",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000211",
+          "type": "pageview",
+          "ts": 1793521800000,
+          "anon": "00000000-0000-4000-8000-000000000015",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000025",
+          "page": "00000000-0000-4000-8000-000000000051",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    },
+    {
+      "delivery": {
+        "sent_at": 1793525400000,
+        "received_at": 1793525400000,
+        "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+        "key": "S2",
+        "origin": "https://site-one.example"
+      },
+      "events": [
+        {
+          "id": "00000000-0000-4000-8000-000000000212",
+          "type": "pageview",
+          "ts": 1793525400000,
+          "anon": "00000000-0000-4000-8000-000000000015",
+          "idp": "persistent",
+          "sess": "00000000-0000-4000-8000-000000000026",
+          "page": "00000000-0000-4000-8000-000000000052",
+          "seq": 1,
+          "path": "/",
+          "props": {
+            "q": {},
+            "ref": null,
+            "nav": "initial",
+            "vw": "lg"
+          }
+        }
+      ]
+    }
+  ],
+  "stage_notes": "Session/pageview parts are M1 (M1-05). Goal parts are M2 (M2-05). Vancouver is deliberately NOT used: its 2026-11 offset differs between tzdata versions (V-09).",
+  "expected": {
+    "S2 overview 2026-11-20..2026-11-20": {
+      "session_basis": {
+        "sessions": 1,
+        "visitors": 1
+      },
+      "event_basis": {
+        "pageviews": 1
+      },
+      "meta.provisional": false
+    },
+    "S2 overview 2026-11-21..2026-11-21": {
+      "session_basis": {
+        "sessions": 0,
+        "visitors": 0,
+        "bounce": {
+          "num": 0,
+          "den": 0,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": null
+        }
+      },
+      "event_basis": {
+        "pageviews": 1
+      },
+      "note": "lookback: s4 started 11-20 23:50 local, so it is not a 11-21 session. An implementation reading only 11-21 events would return sessions 1 → FAIL."
+    },
+    "S2 overview 2026-11-20..2026-11-21": {
+      "session_basis": {
+        "sessions": 1,
+        "visitors": 1
+      },
+      "event_basis": {
+        "pageviews": 2
+      }
+    },
+    "S2 goals 2026-11-20..2026-11-20 (M2)": {
+      "G_soc": {
+        "events": 0,
+        "sessions": {
+          "num": 1,
+          "den": 1,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": 1.0
+        }
+      }
+    },
+    "S2 goals 2026-11-21..2026-11-21 (M2)": {
+      "G_soc": {
+        "events": 1,
+        "sessions": {
+          "num": 0,
+          "den": 0,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": null
+        }
+      },
+      "note": "rate null, UI shows '—'. 1/0 or >100% → FAIL."
+    },
+    "S3 overview 2026-11-21..2026-11-21": {
+      "session_basis": {
+        "sessions": 1
+      },
+      "event_basis": {
+        "pageviews": 2
+      }
+    },
+    "S4 overview 2026-11-21..2026-11-21": {
+      "session_basis": {
+        "sessions": 1
+      },
+      "event_basis": {
+        "pageviews": 2
+      },
+      "note": "local 16:50 and 17:10"
+    },
+    "S2 overview 2026-11-01..2026-11-01 interval=hour": {
+      "event_basis": {
+        "pageviews": 2
+      },
+      "series_hourly.length": 25,
+      "series_hourly labels containing pageviews": [
+        "01:00 -07:00",
+        "01:00 -08:00"
+      ]
+    },
+    "provisional rule": "Querying S2 for 2026-11-21 with now < 2026-11-23T08:00:00Z (end of 11-21 local + 24h) → meta.provisional = true."
+  }
+}

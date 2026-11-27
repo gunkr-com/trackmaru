@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:trackmaru:contracts:v1:ingest-api.schema.json",
+  "title": "IngestApi",
+  "$defs": {
+    "IngestBatch": {
+      "title": "IngestBatch",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "POST /api/v1/collect body (text/plain;charset=UTF-8 from the SDK, or application/json from non-SDK callers). Envelope only: each element of `events` is validated separately against events.schema.json#/$defs/Event so one bad event does not reject the batch. Count > 50 or body > 32 KiB → 413 before schema validation (V-02 limits, Codex approved).",
+      "required": [
+        "k",
+        "v",
+        "sdk",
+        "sent_at",
+        "events"
+      ],
+      "properties": {
+        "k": {
+          "type": "string",
+          "pattern": "^pk_[0-9A-Za-z]{24}$",
+          "description": "Public collection key. NOT a secret and NOT authentication."
+        },
+        "v": {
+          "enum": [
+            1,
+            2
+          ],
+          "description": "Contract major the client was built for (constants ingest.accepted_contract_versions). 2 is current; 1 is the previous major, accepted for one release with the same event shapes. Stored per event as contract_version."
+        },
+        "sdk": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z.+-]{1,20}$"
+        },
+        "sent_at": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/EpochMs"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "IngestRejectReason": {
+      "title": "IngestRejectReason",
+      "type": "string",
+      "enum": [
+        "unknown_field",
+        "missing_field",
+        "invalid_value"
+      ],
+      "description": "Per-event rejection. Attribute-level drops of custom attrs are NOT rejections (event accepted; counted in data quality as prop_unregistered/prop_invalid)."
+    },
+    "IngestAccepted": {
+      "title": "IngestAccepted",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "rejected"
+      ],
+      "description": "202 response. accepted counts valid events including idempotent duplicates (same site+id stored once).",
+      "properties": {
+        "accepted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "rejected": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/IngestRejection"
+          }
+        }
+      }
+    },
+    "IngestRejection": {
+      "title": "IngestRejection",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "i",
+        "reason"
+      ],
+      "properties": {
+        "i": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 49
+        },
+        "reason": {
+          "$ref": "#/$defs/IngestRejectReason"
+        }
+      }
+    },
+    "IngestError": {
+      "title": "IngestError",
+      "description": "400 malformed_batch | 403 key_or_origin | 413 too_large | 429 rate_limited / quota_exceeded (Retry-After) | 503 unavailable.",
+      "allOf": [
+        {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/ApiError"
+        }
+      ]
+    }
+  }
+}

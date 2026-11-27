@@ -1,0 +1,7 @@
+{
+  "name": "X",
+  "kind": "intent",
+  "rule": {
+    "type": "click"
+  }
+}

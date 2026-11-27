@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "site_id": "00000000-0000-4000-8000-000000000100",
+    "from": "2026-11-20",
+    "to": "2026-11-20",
+    "tz": "America/Los_Angeles",
+    "tzdata": "2026f",
+    "generated_at": "2026-11-23T00:00:00Z",
+    "contract": 2,
+    "metrics_version": 2,
+    "stage": "M2",
+    "provisional": false,
+    "unavailable": [],
+    "exclusions": {
+      "bot_events": 1,
+      "internal_events": 0
+    },
+    "coverage": {
+      "engagement_coverage": {
+        "num": 4,
+        "den": 4,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 1.0
+      },
+      "seq_gap": {
+        "num": 0,
+        "den": 10,
+        "den_type": "seq_slot",
+        "low_sample": true,
+        "rate": 0.0
+      }
+    },
+    "compare": null,
+    "filters": {
+      "path_group": null,
+      "source": null,
+      "device": null
+    }
+  },
+  "data": {
+    "rejected": {
+      "unknown_field": 0,
+      "missing_field": 0,
+      "invalid_value": 0,
+      "malformed_batch": 0,
+      "too_large": 0,
+      "origin_denied": 0,
+      "rate_limited": 0,
+      "quota_exceeded": 0
+    },
+    "bot_events": 1,
+    "internal_events": 0,
+    "suspicious_events": 0,
+    "orphan_events": 0,
+    "masked_path_events": 0,
+    "prop_unregistered": 0,
+    "prop_invalid": 0,
+    "click_without_exposure": 0,
+    "engagement_coverage": {
+      "num": 4,
+      "den": 4,
+      "den_type": "page_instance",
+      "low_sample": true,
+      "rate": 1.0
+    },
+    "seq_gap": {
+      "num": 0,
+      "den": 10,
+      "den_type": "seq_slot",
+      "low_sample": true,
+      "rate": 0.0
+    },
+    "memory_id": {
+      "num": 0,
+      "den": 2,
+      "den_type": "visitor",
+      "low_sample": true,
+      "rate": 0.0
+    },
+    "clock_adjusted": {
+      "num": 0,
+      "den": 10,
+      "den_type": "event",
+      "low_sample": true,
+      "rate": 0.0
+    }
+  }
+}

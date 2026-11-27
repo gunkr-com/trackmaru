@@ -1,0 +1,19 @@
+# Build context for the root Dockerfile. Keep secrets and generated test artifacts out of the image context.
+**/node_modules
+**/.vite
+**/.DS_Store
+.git
+.npmrc
+docs
+examples
+apps/dashboard/dist
+apps/dashboard/test-results
+apps/dashboard/playwright-report
+e2e/**
+!e2e/package.json
+deploy/secrets
+# Environment files in any directory (Vite would read apps/dashboard/.env* at build time). Intended examples stay.
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log

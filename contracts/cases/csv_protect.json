@@ -1,0 +1,115 @@
+{
+  "$comment": "query_csv formula protection (export.md, r1d, privacy M3P-01). String cells only. cell = \"'\" + value when value matches the trigger, else value; reverse = drop one leading \"'\".",
+  "cases": [
+    {
+      "id": "eq",
+      "value": "=1+1",
+      "cell": "'=1+1"
+    },
+    {
+      "id": "plus",
+      "value": "+1",
+      "cell": "'+1"
+    },
+    {
+      "id": "minus_string",
+      "value": "-1",
+      "cell": "'-1"
+    },
+    {
+      "id": "at",
+      "value": "@SUM(A1)",
+      "cell": "'@SUM(A1)"
+    },
+    {
+      "id": "tab",
+      "value": "\t=1",
+      "cell": "'\t=1"
+    },
+    {
+      "id": "tab_plain",
+      "value": "\tplain",
+      "cell": "'\tplain"
+    },
+    {
+      "id": "cr",
+      "value": "\r=1",
+      "cell": "'\r=1"
+    },
+    {
+      "id": "lf",
+      "value": "\n+1",
+      "cell": "'\n+1"
+    },
+    {
+      "id": "apostrophe",
+      "value": "'quoted",
+      "cell": "''quoted"
+    },
+    {
+      "id": "apostrophe_eq",
+      "value": "'=1",
+      "cell": "''=1"
+    },
+    {
+      "id": "hyperlink",
+      "value": "=HYPERLINK(\"https://x.example\",\"y\")",
+      "cell": "'=HYPERLINK(\"https://x.example\",\"y\")"
+    },
+    {
+      "id": "space_eq",
+      "value": " =1",
+      "cell": "' =1"
+    },
+    {
+      "id": "bom_eq",
+      "value": "﻿=1",
+      "cell": "'﻿=1"
+    },
+    {
+      "id": "space_tab_at",
+      "value": " \t@x",
+      "cell": "' \t@x"
+    },
+    {
+      "id": "spaces_minus",
+      "value": "   -2",
+      "cell": "'   -2"
+    },
+    {
+      "id": "space_plain",
+      "value": " plain",
+      "cell": " plain"
+    },
+    {
+      "id": "bom_plain",
+      "value": "﻿plain",
+      "cell": "﻿plain"
+    },
+    {
+      "id": "inner_eq",
+      "value": "plain=1",
+      "cell": "plain=1"
+    },
+    {
+      "id": "path",
+      "value": "/projects",
+      "cell": "/projects"
+    },
+    {
+      "id": "inner_apostrophe",
+      "value": "a'b",
+      "cell": "a'b"
+    },
+    {
+      "id": "empty",
+      "value": "",
+      "cell": ""
+    },
+    {
+      "id": "utm_dash_inside",
+      "value": "spring-sale",
+      "cell": "spring-sale"
+    }
+  ]
+}

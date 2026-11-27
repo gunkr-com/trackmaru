@@ -1,0 +1,7 @@
+{
+  "rule": {
+    "type": "pageview_path",
+    "match": "exact",
+    "value": "/thanks"
+  }
+}

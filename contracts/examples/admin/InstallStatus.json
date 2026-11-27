@@ -1,0 +1,14 @@
+{
+  "state": "rejected",
+  "last_received_at": null,
+  "recent_rejections": {
+    "unknown_field": 0,
+    "missing_field": 0,
+    "invalid_value": 0,
+    "malformed_batch": 0,
+    "too_large": 0,
+    "origin_denied": 4,
+    "rate_limited": 0,
+    "quota_exceeded": 0
+  }
+}

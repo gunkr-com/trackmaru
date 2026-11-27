@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:trackmaru:contracts:v1:events.schema.json",
+  "title": "Events",
+  "description": "Events sent by the SDK inside an ingest batch. There is no site_id: the server derives the site from the public key. Unknown fields reject that event only.",
+  "$defs": {
+    "IdPersistence": {
+      "title": "IdPersistence",
+      "type": "string",
+      "enum": [
+        "persistent",
+        "memory"
+      ],
+      "description": "memory = storage blocked; anon/sess live only in page memory (visitor over-count possible)."
+    },
+    "Event": {
+      "title": "Event",
+      "description": "One SDK event. Discriminated by `type`. Interactive: pageview, click, form, custom (unless interactive=false). Non-interactive: engagement.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PageviewEvent"
+        },
+        {
+          "$ref": "#/$defs/EngagementEvent"
+        },
+        {
+          "$ref": "#/$defs/ClickEvent"
+        },
+        {
+          "$ref": "#/$defs/FormEvent"
+        },
+        {
+          "$ref": "#/$defs/CustomEvent"
+        }
+      ]
+    },
+    "PageviewEvent": {
+      "title": "PageviewEvent",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "ts",
+        "anon",
+        "idp",
+        "sess",
+        "page",
+        "seq",
+        "path",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "type": {
+          "const": "pageview"
+        },
+        "ts": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/EpochMs"
+        },
+        "anon": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "idp": {
+          "$ref": "#/$defs/IdPersistence"
+        },
+        "sess": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "page": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "props": {
+          "$ref": "#/$defs/PageviewProps"
+        }
+      }
+    },
+    "EngagementEvent": {
+      "title": "EngagementEvent",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "ts",
+        "anon",
+        "idp",
+        "sess",
+        "page",
+        "seq",
+        "path",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "type": {
+          "const": "engagement"
+        },
+        "ts": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/EpochMs"
+        },
+        "anon": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "idp": {
+          "$ref": "#/$defs/IdPersistence"
+        },
+        "sess": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "page": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "props": {
+          "$ref": "#/$defs/EngagementProps"
+        }
+      }
+    },
+    "ClickEvent": {
+      "title": "ClickEvent",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "ts",
+        "anon",
+        "idp",
+        "sess",
+        "page",
+        "seq",
+        "path",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "type": {
+          "const": "click"
+        },
+        "ts": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/EpochMs"
+        },
+        "anon": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "idp": {
+          "$ref": "#/$defs/IdPersistence"
+        },
+        "sess": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "page": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "props": {
+          "$ref": "#/$defs/ClickProps"
+        }
+      }
+    },
+    "FormEvent": {
+      "title": "FormEvent",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "ts",
+        "anon",
+        "idp",
+        "sess",
+        "page",
+        "seq",
+        "path",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "type": {
+          "const": "form"
+        },
+        "ts": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/EpochMs"
+        },
+        "anon": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "idp": {
+          "$ref": "#/$defs/IdPersistence"
+        },
+        "sess": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "page": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "props": {
+          "$ref": "#/$defs/FormProps"
+        }
+      }
+    },
+    "CustomEvent": {
+      "title": "CustomEvent",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "ts",
+        "anon",
+        "idp",
+        "sess",
+        "page",
+        "seq",
+        "path",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "type": {
+          "const": "custom"
+        },
+        "ts": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/EpochMs"
+        },
+        "anon": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "idp": {
+          "$ref": "#/$defs/IdPersistence"
+        },
+        "sess": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "page": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/UuidV4"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "path": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+        },
+        "props": {
+          "$ref": "#/$defs/CustomProps"
+        }
+      }
+    },
+    "PageviewProps": {
+      "title": "PageviewProps",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "q": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]{1,32}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": "Allow-listed query params only (utm_* + site data-query-allow). Server re-filters with the site list."
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Host"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "External referrer host only; null when internal/none."
+        },
+        "nav": {
+          "type": "string",
+          "enum": [
+            "initial",
+            "spa",
+            "bfcache",
+            "reload"
+          ]
+        },
+        "vw": {
+          "type": "string",
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "description": "Viewport width bucket (<576, <768, <992, <1200, ≥1200 CSS px)."
+        }
+      },
+      "required": [
+        "q",
+        "ref",
+        "nav",
+        "vw"
+      ]
+    },
+    "SectionSnapshot": {
+      "title": "SectionSnapshot",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "seen": {
+          "type": "boolean",
+          "description": "EXPOSE_RATIO geometry met at least once while visible and focused."
+        },
+        "vis_ms": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DurationMs"
+        },
+        "act_ms": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DurationMs"
+        },
+        "max_run_ms": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DurationMs",
+          "$comment": "Longest continuous run meeting the geometry rule (exposed = max_run_ms ≥ EXPOSE_MIN_RUN_MS, decided at query time)."
+        },
+        "first_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 86400000,
+          "description": "ms from page instance start to first seen; null if never seen."
+        }
+      },
+      "required": [
+        "id",
+        "seen",
+        "vis_ms",
+        "act_ms",
+        "max_run_ms",
+        "first_ms"
+      ]
+    },
+    "EngagementProps": {
+      "title": "EngagementProps",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "active_ms": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DurationMs"
+        },
+        "visible_ms": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/DurationMs"
+        },
+        "scroll_pct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "final": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/SectionSnapshot"
+          }
+        }
+      },
+      "required": [
+        "active_ms",
+        "visible_ms",
+        "scroll_pct",
+        "final",
+        "sections"
+      ],
+      "description": "Cumulative snapshot for one page instance. Server uses only the highest-seq snapshot per page."
+    },
+    "ClickProps": {
+      "title": "ClickProps",
+      "description": "Kind rule: nearest a[href] decides outbound/download/contact; data-tm-click adds label without changing kind; when no link kind applies (a non-link element, or a link that is not outbound/download/contact such as same-site navigation or javascript:), data-tm-click yields tagged with label and optional section, and the link destination is never sent. No text, id, class or coordinates.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "outbound"
+            },
+            "host": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Host"
+            },
+            "label": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            },
+            "section": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            }
+          },
+          "required": [
+            "kind",
+            "host"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "download"
+            },
+            "dpath": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/SitePath"
+            },
+            "ext": {
+              "type": "string",
+              "pattern": "^[a-z0-9]{1,10}$"
+            },
+            "label": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            },
+            "section": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            }
+          },
+          "required": [
+            "kind",
+            "dpath"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "contact"
+            },
+            "scheme": {
+              "type": "string",
+              "enum": [
+                "mailto",
+                "tel"
+              ]
+            },
+            "label": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            },
+            "section": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            }
+          },
+          "required": [
+            "kind",
+            "scheme"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "tagged"
+            },
+            "label": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            },
+            "section": {
+              "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+            }
+          },
+          "required": [
+            "kind",
+            "label"
+          ]
+        }
+      ]
+    },
+    "FormProps": {
+      "title": "FormProps",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "submit",
+            "success"
+          ]
+        },
+        "form": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "section": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        }
+      },
+      "required": [
+        "stage"
+      ],
+      "description": "submit = submit attempt (no field values). success = data-tm-success element overlapped the viewport (once per page instance and label) or JS API."
+    },
+    "CustomAttrValue": {
+      "title": "CustomAttrValue",
+      "description": "TRANSPORT type only. A string here is NOT yet accepted for storage: the server keeps an attribute only if its key is registered for the site (custom_prop_keys) and the value matches the registered type (slug|number|bool). Otherwise only that attribute is dropped (prop_unregistered / prop_invalid) and the event is still accepted. The SDK must not send non-slug strings.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 100
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "CustomProps": {
+      "title": "CustomProps",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "urn:trackmaru:contracts:v1:common.schema.json#/$defs/Slug"
+        },
+        "interactive": {
+          "type": "boolean",
+          "default": true
+        },
+        "attrs": {
+          "type": "object",
+          "maxProperties": 10,
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]{1,32}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CustomAttrValue"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "attrs"
+      ]
+    }
+  }
+}

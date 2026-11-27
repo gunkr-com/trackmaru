@@ -1,0 +1,36 @@
+{
+  "name": "@trackmaru/sdk",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser tracking SDK + consent stub (owner: SDK worker).",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && node build.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@trackmaru/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/jsdom": "30.0.0",
+    "@types/node": "24.19.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "esbuild": "0.28.2",
+    "jsdom": "31.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./stub": "./dist/stub.min.js",
+    "./stub.json": "./dist/stub.json",
+    "./tm.js": "./dist/tm.js",
+    "./package.json": "./package.json"
+  }
+}

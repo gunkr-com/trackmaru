@@ -1,0 +1,9 @@
+{
+  "name": "Inquiry success",
+  "kind": "completion",
+  "rule": {
+    "type": "form",
+    "stage": "success",
+    "form": "inquiry"
+  }
+}

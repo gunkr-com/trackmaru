@@ -1,0 +1,9 @@
+{
+  "name": "Social channel move",
+  "kind": "channel_move",
+  "rule": {
+    "type": "click",
+    "kind": "outbound",
+    "host": "social.example"
+  }
+}

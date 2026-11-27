@@ -1,0 +1,32 @@
+{
+  "event_id": "00000000-0000-4000-8000-000000000001",
+  "type": "pageview",
+  "occurred_at": "2026-11-20T18:00:00Z",
+  "received_at": "2026-11-20T18:00:00Z",
+  "anon_id": "00000000-0000-4000-8000-000000000002",
+  "id_persistence": "persistent",
+  "session_id": "00000000-0000-4000-8000-000000000003",
+  "page_id": "00000000-0000-4000-8000-000000000004",
+  "seq": 1,
+  "path": "/",
+  "query": {},
+  "referrer_host": null,
+  "nav": "initial",
+  "vw": "md",
+  "browser": "Chrome",
+  "browser_major": 142,
+  "os": "macOS",
+  "device_type": "desktop",
+  "is_bot": false,
+  "bot_reason": null,
+  "is_internal": false,
+  "flags": [],
+  "sdk_version": "0.1.0",
+  "contract_version": 1,
+  "props": {
+    "q": {},
+    "ref": null,
+    "nav": "initial",
+    "vw": "md"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "site_id": "00000000-0000-4000-8000-000000000100",
+    "from": "2026-11-20",
+    "to": "2026-11-20",
+    "tz": "America/Los_Angeles",
+    "tzdata": "2026f",
+    "generated_at": "2026-11-23T00:00:00Z",
+    "contract": 2,
+    "metrics_version": 2,
+    "stage": "M2",
+    "provisional": false,
+    "unavailable": [],
+    "exclusions": {
+      "bot_events": 1,
+      "internal_events": 0
+    },
+    "coverage": {
+      "engagement_coverage": {
+        "num": 4,
+        "den": 4,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 1.0
+      },
+      "seq_gap": {
+        "num": 0,
+        "den": 10,
+        "den_type": "seq_slot",
+        "low_sample": true,
+        "rate": 0.0
+      }
+    },
+    "compare": null,
+    "filters": {
+      "path_group": null,
+      "source": null,
+      "device": null
+    }
+  },
+  "data": {
+    "path": "/",
+    "marking_present": true,
+    "sections": [
+      {
+        "id": "hero",
+        "inventory": 3,
+        "seen": {
+          "num": 3,
+          "den": 3,
+          "den_type": "section_inventory",
+          "low_sample": true,
+          "rate": 1.0
+        },
+        "exposed": {
+          "num": 3,
+          "den": 3,
+          "den_type": "section_inventory",
+          "low_sample": true,
+          "rate": 1.0
+        },
+        "glimpsed_of_seen": {
+          "num": 0,
+          "den": 3,
+          "den_type": "section_seen",
+          "low_sample": true,
+          "rate": 0.0
+        },
+        "vis_ms_median": 3000,
+        "act_ms_median": 3000,
+        "clicks": 0,
+        "goals": []
+      },
+      {
+        "id": "projects",
+        "inventory": 3,
+        "seen": {
+          "num": 2,
+          "den": 3,
+          "den_type": "section_inventory",
+          "low_sample": true,
+          "rate": 0.6666666666666666
+        },
+        "exposed": {
+          "num": 1,
+          "den": 3,
+          "den_type": "section_inventory",
+          "low_sample": true,
+          "rate": 0.3333333333333333
+        },
+        "glimpsed_of_seen": {
+          "num": 1,
+          "den": 2,
+          "den_type": "section_seen",
+          "low_sample": true,
+          "rate": 0.5
+        },
+        "vis_ms_median": 1500,
+        "act_ms_median": 0,
+        "clicks": 0,
+        "goals": []
+      },
+      {
+        "id": "contact",
+        "inventory": 3,
+        "seen": {
+          "num": 1,
+          "den": 3,
+          "den_type": "section_inventory",
+          "low_sample": true,
+          "rate": 0.3333333333333333
+        },
+        "exposed": {
+          "num": 1,
+          "den": 3,
+          "den_type": "section_inventory",
+          "low_sample": true,
+          "rate": 0.3333333333333333
+        },
+        "glimpsed_of_seen": {
+          "num": 0,
+          "den": 1,
+          "den_type": "section_seen",
+          "low_sample": true,
+          "rate": 0.0
+        },
+        "vis_ms_median": 4000,
+        "act_ms_median": 4000,
+        "clicks": 1,
+        "goals": [
+          {
+            "goal_id": "00000000-0000-4000-8000-000000000201",
+            "name": "Social channel move",
+            "conversion": {
+              "num": 1,
+              "den": 1,
+              "den_type": "section_exposed",
+              "low_sample": true,
+              "rate": 1.0
+            },
+            "click_without_exposure": 0
+          }
+        ]
+      }
+    ]
+  }
+}

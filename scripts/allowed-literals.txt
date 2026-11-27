@@ -1,0 +1,24 @@
+# M1-08 / FX-11 domain-literal exceptions. Format: <exact host>  # <reason (required)>
+# Reserved names (example.com/.net/.org, *.example, *.test, *.invalid, localhost, *.localhost) are always allowed
+# by the checker and must not be listed here. Every other entry needs a reason; Keep deployment hostnames out of the allowlist.
+
+# Standard specification namespaces (identifiers, never fetched)
+www.w3.org  # W3C standard namespaces: SVG/XHTML/XLink/XML xmlns URIs are identifiers, not network requests
+json-schema.org  # JSON Schema $schema meta-schema URI used by contracts/*.schema.json (identifier, not fetched)
+
+# Non-host identifiers that collide with a public TLD (frozen contract text; heuristic limit of the checker)
+owner.one  # synthetic login ID in frozen contract examples (LoginRequest, Me, MemberList, SetupRequest); '.one' is a TLD
+location.search  # Web API name window.location.search in frozen contract text (constants, sdk-api, FX-04, cases); '.search' is a TLD
+site.tz  # field reference "site.tz" (site time zone) in frozen contracts/metrics.md; '.tz' is a TLD
+trackmaru.events  # PostgreSQL schema-qualified table name (schema trackmaru, table events) in apps/api SQL; '.events' is a TLD
+c.var.site  # Hono context variable accessor (c.var.site = resolved site) in apps/api code/comments; '.site' is a TLD
+s.name  # SQL alias.column (sites s -> s.name) in apps/api queries; '.name' is a TLD
+meta.compare  # query response field path QueryMeta.compare (contracts query-api) in apps/api query tests; '.compare' is a TLD
+data.compare  # query response field path OverviewData.compare (contracts query-api) in apps/api query tests; '.compare' is a TLD
+client.call  # method reference Client.call in an apps/api export test comment (M3-09); '.call' is a TLD
+rows.group  # query response field path PagesData.rows[].group (contracts query-api) in apps/api export CSV tests; '.group' is a TLD
+series.date  # query response field path OverviewData.series[].date (contracts query-api) in apps/api export CSV tests; '.date' is a TLD
+header.tz  # export field path ExportHeader.tz / ConfigExport.header.tz (contracts export) in apps/api export code and tests; '.tz' is a TLD
+sections.id  # query response field path SectionsData.sections[].id (contracts query-api) in apps/api export CSV tests; '.id' is a TLD
+e.id  # SQL alias.column (generated rows e -> e.id) in apps/api export keyset test (M3-09); '.id' is a TLD
+e.at  # SQL alias.column (generated rows e -> e.at timestamp) in apps/api export keyset test (M3-09); '.at' is a TLD

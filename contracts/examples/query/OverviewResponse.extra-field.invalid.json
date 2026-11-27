@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "site_id": "00000000-0000-4000-8000-000000000100",
+    "from": "2026-11-20",
+    "to": "2026-11-20",
+    "tz": "America/Los_Angeles",
+    "tzdata": "2026f",
+    "generated_at": "2026-11-23T00:00:00Z",
+    "contract": 2,
+    "metrics_version": 2,
+    "stage": "M2",
+    "provisional": false,
+    "unavailable": [],
+    "exclusions": {
+      "bot_events": 1,
+      "internal_events": 0
+    },
+    "coverage": {
+      "engagement_coverage": {
+        "num": 4,
+        "den": 4,
+        "den_type": "page_instance",
+        "low_sample": true,
+        "rate": 1.0
+      },
+      "seq_gap": {
+        "num": 0,
+        "den": 10,
+        "den_type": "seq_slot",
+        "low_sample": true,
+        "rate": 0.0
+      }
+    },
+    "compare": {
+      "from": "2026-11-19",
+      "to": "2026-11-19"
+    },
+    "filters": {
+      "path_group": null,
+      "source": null,
+      "device": null
+    }
+  },
+  "data": {
+    "session_basis": {
+      "sessions": 3,
+      "visitors": 2,
+      "bounce": {
+        "num": 1,
+        "den": 3,
+        "den_type": "session",
+        "low_sample": true,
+        "rate": 0.3333333333333333
+      },
+      "single_page": {
+        "num": 2,
+        "den": 3,
+        "den_type": "session",
+        "low_sample": true,
+        "rate": 0.6666666666666666
+      },
+      "engaged": {
+        "num": 2,
+        "den": 3,
+        "den_type": "session",
+        "low_sample": true,
+        "rate": 0.6666666666666666
+      },
+      "session_span_ms_median": 30000,
+      "session_active_ms_median": 12000,
+      "memory_id": {
+        "num": 0,
+        "den": 2,
+        "den_type": "visitor",
+        "low_sample": true,
+        "rate": 0.0
+      },
+      "avg_time": 1
+    },
+    "event_basis": {
+      "pageviews": 4
+    },
+    "series": [
+      {
+        "date": "2026-11-20",
+        "sessions": 3,
+        "visitors": 2,
+        "pageviews": 4
+      }
+    ],
+    "compare": {
+      "from": "2026-11-19",
+      "to": "2026-11-19",
+      "session_basis": {
+        "sessions": 0,
+        "visitors": 0,
+        "bounce": {
+          "num": 0,
+          "den": 0,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": null
+        },
+        "single_page": {
+          "num": 0,
+          "den": 0,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": null
+        },
+        "engaged": {
+          "num": 0,
+          "den": 0,
+          "den_type": "session",
+          "low_sample": true,
+          "rate": null
+        },
+        "session_span_ms_median": null,
+        "session_active_ms_median": null,
+        "memory_id": {
+          "num": 0,
+          "den": 0,
+          "den_type": "visitor",
+          "low_sample": true,
+          "rate": null
+        }
+      },
+      "event_basis": {
+        "pageviews": 0
+      }
+    },
+    "series_hourly": null
+  }
+}

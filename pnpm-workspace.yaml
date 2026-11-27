@@ -1,0 +1,5 @@
+packages:
+  - contracts
+  - packages/*
+  - apps/*
+  - e2e
